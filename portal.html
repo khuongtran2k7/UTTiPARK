@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng tiện ích cá nhân - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="has-bottom-nav">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Cổng tiện ích cá nhân</h1>
+        <p>CN-13 · Tối ưu di động: xem chỗ trống Khu A/B, quản lý xe cá nhân, vé tháng, biên lai và báo mất thẻ khẩn cấp.</p>
+    </div>
+    <span class="badge badge-info" id="portalUserBadge"></span>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="ptOverview"><i class="fa-solid fa-house"></i> Chỗ trống</button>
+    <button class="tab-btn" data-tab="ptVehicles"><i class="fa-solid fa-motorcycle"></i> Xe của tôi</button>
+    <button class="tab-btn" data-tab="ptTickets"><i class="fa-solid fa-ticket"></i> Vé tháng</button>
+    <button class="tab-btn" data-tab="ptHistory"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử & Biên lai</button>
+    <button class="tab-btn" data-tab="ptLost" style="color:var(--c-danger);"><i class="fa-solid fa-triangle-exclamation"></i> Báo mất thẻ</button>
+</div>
+
+<section class="tab-panel active" id="ptOverview">
+    <div class="grid-2" id="ptZones"></div>
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-bolt"></i> Truy cập nhanh</h3></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="map.html" class="btn btn-navy"><i class="fa-solid fa-map-location-dot"></i> Mở sơ đồ bãi đỗ</a>
+            <button type="button" class="btn btn-primary" onclick="document.querySelector('[data-tab=ptTickets]').click()"><i class="fa-solid fa-ticket"></i> Đăng ký / Gia hạn vé tháng</button>
+            <button type="button" class="btn btn-danger" onclick="document.querySelector('[data-tab=ptLost]').click()"><i class="fa-solid fa-lock"></i> Khóa thẻ khẩn cấp</button>
+        </div>
+    </div>
+</section>
+
+<section class="tab-panel" id="ptVehicles">
+    <div class="panel">
+        <div class="panel-head"><h3>Phương tiện cá nhân đã liên kết</h3><button type="button" class="btn btn-primary btn-sm" id="ptAddVeh"><i class="fa-solid fa-plus"></i> Thêm xe</button></div>
+        <div id="ptVehList"></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="ptTickets">
+    <div class="panel">
+        <div class="panel-head"><h3>Gửi yêu cầu đăng ký / gia hạn vé tháng online</h3></div>
+        <form id="ptTkForm">
+            <div class="form-grid-3">
+                <div class="form-group"><label>Chọn xe của tôi</label><select id="ptTkVeh" class="form-control" required></select></div>
+                <div class="form-group"><label>Gói thời hạn</label><select id="ptTkPkg" class="form-control"><option>1 tháng</option><option>3 tháng</option><option>Học kỳ</option><option>1 năm</option></select></div>
+                <div class="form-group"><label>Ngày bắt đầu</label><input type="date" id="ptTkStart" class="form-control" required></div>
+            </div>
+            <button type="submit" class="btn btn-navy"><i class="fa-solid fa-paper-plane"></i> Gửi yêu cầu duyệt (chuyển sang CN-08)</button>
+        </form>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3>Vé tháng của tôi</h3></div>
+        <div id="ptTkList"></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="ptHistory">
+    <div class="panel">
+        <div class="panel-head"><h3>Lịch sử gửi xe & Biên lai cá nhân</h3><input type="month" id="ptMonth" class="form-control" style="width:auto;"></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Thời gian</th><th>Biển số</th><th>Khu / Ô</th><th>Loại vé</th><th>Số tiền</th><th>Trạng thái</th></tr></thead><tbody id="ptHistBody"></tbody></table></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="ptLost">
+    <div class="panel" style="border-color:rgba(220,38,38,0.4);">
+        <div class="panel-head"><h3 style="color:var(--c-danger);"><i class="fa-solid fa-triangle-exclamation"></i> Báo mất thẻ khẩn cấp</h3></div>
+        <div class="alert-box err"><span>Thao tác này sẽ <strong>tạm khóa thẻ RFID ngay lập tức</strong> trên toàn hệ thống (CN-04/CN-08/CN-09) và gửi biên bản cảnh báo sang Bảo vệ (CN-10).</span></div>
+        <div class="form-group"><label>Chọn phương tiện / thẻ bị mất</label><select id="ptLostVeh" class="form-control"></select></div>
+        <button type="button" class="btn btn-danger" id="ptBtnLost"><i class="fa-solid fa-lock"></i> Xác nhận khóa thẻ khẩn cấp</button>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="ptVehModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Liên kết xe cá nhân</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="ptVehForm">
+            <div class="form-group"><label>Biển số xe</label><input id="pvPlate" class="form-control" required style="text-transform:uppercase;"></div>
+            <div class="form-grid">
+                <div class="form-group"><label>Loại xe</label><select id="pvType" class="form-control"><option>Xe máy</option><option>Ô tô</option><option>Xe đạp điện</option></select></div>
+                <div class="form-group"><label>Hãng / Màu</label><input id="pvBrand" class="form-control" placeholder="VD: Honda Vision Trắng"></div>
+            </div>
+            <div class="modal-foot"><button type="submit" class="btn btn-navy">Lưu xe</button></div>
+        </form>
+    </div>
+</div>
+
+<nav class="mobile-bottom-nav">
+    <button class="mobile-nav-btn active" data-mtab="ptOverview"><i class="fa-solid fa-house"></i><span>Bãi xe</span></button>
+    <button class="mobile-nav-btn" data-mtab="ptVehicles"><i class="fa-solid fa-motorcycle"></i><span>Xe</span></button>
+    <button class="mobile-nav-btn" data-mtab="ptTickets"><i class="fa-solid fa-ticket"></i><span>Vé tháng</span></button>
+    <button class="mobile-nav-btn" data-mtab="ptHistory"><i class="fa-solid fa-receipt"></i><span>Lịch sử</span></button>
+    <button class="mobile-nav-btn danger" data-mtab="ptLost"><i class="fa-solid fa-lock"></i><span>Báo mất</span></button>
+</nav>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'portal', allowedRoles: ['ADMIN', 'STAFF', 'USER'] });
+        if (ctx && !ctx.denied) {
+            const switchTab = key => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+                document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === key));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === key));
+            };
+            document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+            document.querySelectorAll('.mobile-nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.mtab));
+
+            function getMyOwner(db) {
+                let o = db.owners.find(x => x.userId === ctx.user.userId);
+                if (!o && (ctx.user.role === 'ADMIN' || ctx.user.role === 'STAFF')) o = db.owners[0];
+                if (!o) {
+                    o = { id: 'O-' + Date.now(), userId: ctx.user.userId, name: ctx.user.name, code: ctx.user.code, unit: ctx.user.dept, phone: '', email: ctx.user.email, group: 'Sinh viên' };
+                    db.owners.push(o); UTT.saveDB(db);
+                }
+                return o;
+            }
+
+            function render() {
+                const db = UTT.loadDB();
+                const owner = getMyOwner(db);
+                document.getElementById('portalUserBadge').textContent = `${owner.name} · ${owner.code}`;
+
+                document.getElementById('ptZones').innerHTML = db.settings.zones.map(z => {
+                    const zs = db.slots.filter(s => s.zone === z.id && s.status !== 'maintenance');
+                    const free = zs.filter(s => s.status === 'free').length;
+                    const pct = Math.round(((zs.length - free) / (zs.length || 1)) * 100);
+                    return `<div class="panel">
+                        <div class="panel-head"><h3>${UTT.esc(z.name)}</h3><span class="badge ${free === 0 ? 'badge-danger' : 'badge-success'}">Còn ${free} ô trống</span></div>
+                        <div class="progress-track" style="margin-bottom:8px;"><div class="progress-fill" style="width:${pct}%;background:${pct >= 80 ? '#d97706' : '#16a34a'};"></div></div>
+                        <small style="color:var(--text-secondary);">Trống ${free} / ${zs.length} ô khả dụng (cập nhật thời gian thực)</small>
+                    </div>`;
+                }).join('');
+
+                const myVehs = db.vehicles.filter(v => v.ownerId === owner.id);
+                document.getElementById('ptVehList').innerHTML = myVehs.length ? myVehs.map(v => `
+                    <div class="receipt-row" style="align-items:center;">
+                        <div><span class="plate-tag">${UTT.esc(v.plate)}</span> <strong>${UTT.esc(v.type)}</strong><br><small style="color:var(--text-secondary);">${UTT.esc(v.brand || '')} · RFID: ${UTT.esc(v.rfid)} ${v.cardLocked ? '<span class="badge badge-danger">Đã khóa</span>' : '<span class="badge badge-success">Hoạt động</span>'}</small></div>
+                        <button class="btn btn-danger btn-sm" onclick="window._ptDelVeh('${v.id}')">Gỡ xe</button>
+                    </div>
+                `).join('') : '<p class="panel-sub">Chưa liên kết phương tiện cá nhân nào.</p>';
+
+                document.getElementById('ptTkVeh').innerHTML = myVehs.map(v => `<option value="${v.id}">${UTT.esc(v.plate)} (${UTT.esc(v.type)})</option>`).join('');
+                document.getElementById('ptLostVeh').innerHTML = myVehs.map(v => `<option value="${v.id}">${UTT.esc(v.plate)} · RFID ${UTT.esc(v.rfid)}${v.cardLocked ? ' [Đã khóa]' : ''}</option>`).join('');
+                document.getElementById('ptTkStart').value = UTT.nowDate();
+
+                const myTks = db.tickets.filter(t => t.ownerId === owner.id);
+                document.getElementById('ptTkList').innerHTML = myTks.length ? myTks.map(t => `
+                    <div class="receipt-row" style="align-items:center;">
+                        <div><strong>${UTT.esc(t.plate)}</strong> · Gói ${UTT.esc(t.pkg)}<br><small style="color:var(--text-secondary);">${UTT.formatDateVN(t.startDate)} → ${UTT.formatDateVN(t.endDate)} · ${UTT.money(t.fee)}</small></div>
+                        <span class="badge ${t.status === 'Còn hạn' ? 'badge-success' : t.status === 'Chờ duyệt' ? 'badge-info' : 'badge-warning'}">${UTT.esc(t.status)}</span>
+                    </div>
+                `).join('') : '<p class="panel-sub">Bạn chưa có vé tháng nào.</p>';
+
+                const mFilter = document.getElementById('ptMonth').value;
+                const myPlates = myVehs.map(v => UTT.normPlate(v.plate));
+                const myHist = db.sessions.filter(s => (s.ownerId === owner.id || myPlates.includes(UTT.normPlate(s.plate))) && (!mFilter || String(s.inTime).startsWith(mFilter)));
+                document.getElementById('ptHistBody').innerHTML = myHist.length ? myHist.map(s => `
+                    <tr><td>${UTT.esc(s.inTime)}</td><td><span class="plate-tag">${UTT.esc(s.plate)}</span></td><td>${UTT.esc(s.slotId)}</td><td>${UTT.esc(s.ticketType)}</td><td><strong>${UTT.money(s.fee)}</strong></td><td><span class="badge ${s.status === 'Đã ra' ? 'badge-success' : 'badge-info'}">${UTT.esc(s.status)}</span></td></tr>
+                `).join('') : '<tr><td colspan="6" class="empty-row">Không có lịch sử gửi xe trong tháng đã chọn.</td></tr>';
+            }
+
+            document.getElementById('ptAddVeh').onclick = () => document.getElementById('ptVehModal').classList.add('open');
+            document.getElementById('ptVehForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB(); const owner = getMyOwner(db);
+                const plate = document.getElementById('pvPlate').value.trim().toUpperCase();
+                if (db.vehicles.some(x => UTT.normPlate(x.plate) === UTT.normPlate(plate))) return UTT.toast('Biển số này đã tồn tại.', 'err');
+                const hex = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0');
+                db.vehicles.unshift({ id: 'V-' + Date.now(), ownerId: owner.id, plate, type: document.getElementById('pvType').value, brand: document.getElementById('pvBrand').value.trim(), color: '', rfid: ['04', hex(), hex(), hex(), hex()].join(':'), cardLocked: false, photo: '' });
+                UTT.saveDB(db); document.getElementById('ptVehModal').classList.remove('open'); render(); UTT.toast('Đã thêm xe cá nhân.', 'ok');
+            };
+            window._ptDelVeh = id => {
+                const db = UTT.loadDB();
+                const v = db.vehicles.find(x => x.id === id); if (!v) return;
+                if (db.sessions.some(s => s.status === 'Đang gửi' && UTT.normPlate(s.plate) === UTT.normPlate(v.plate))) return UTT.toast('Xe đang gửi trong bãi, chưa thể gỡ.', 'err');
+                db.vehicles = db.vehicles.filter(x => x.id !== id); UTT.saveDB(db); render();
+            };
+
+            document.getElementById('ptTkForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB(); const owner = getMyOwner(db);
+                const v = db.vehicles.find(x => x.id === document.getElementById('ptTkVeh').value); if (!v) return;
+                const pkg = document.getElementById('ptTkPkg').value;
+                const start = document.getElementById('ptTkStart').value;
+                const base = db.settings.monthlyPrice[owner.group] || 60000;
+                const mult = v.type === 'Ô tô' ? (db.settings.carMonthlyMultiplier || 5) : 1;
+                const days = pkg === '3 tháng' ? 90 : pkg === 'Học kỳ' ? 150 : pkg === '1 năm' ? 365 : 30;
+                const fee = Math.round(base * mult * (days / 30) / 1000) * 1000;
+                const id = 'TK-' + (db.tickets.length + 1);
+                db.tickets.unshift({ id, ownerId: owner.id, vehicleId: v.id, plate: v.plate, rfid: v.rfid, group: owner.group, pkg, startDate: start, endDate: UTT.addDays(start, days), fee, status: 'Chờ duyệt', note: 'Yêu cầu online từ CN-13' });
+                db.payments.unshift({ id: 'BL-' + UTT.nowDate().replace(/-/g, '') + '-' + String(db.payments.length + 1).padStart(3, '0'), date: `${UTT.nowDate()} ${UTT.nowTime()}`, refType: 'Vé tháng', refId: id, ownerId: owner.id, plate: v.plate, vehicleType: v.type, zone: 'A', timeRange: pkg, unitPrice: fee, amount: fee, method: 'Chuyển khoản QR', cashGiven: 0, change: 0, status: 'Chờ thanh toán', staffName: 'Cổng online', shiftId: 'CA-1' });
+                UTT.saveDB(db); UTT.toast('Đã gửi yêu cầu vé tháng sang CN-08 chờ duyệt!', 'ok'); render();
+            };
+
+            document.getElementById('ptBtnLost').onclick = () => {
+                const db = UTT.loadDB();
+                const v = db.vehicles.find(x => x.id === document.getElementById('ptLostVeh').value); if (!v) return;
+                v.cardLocked = true;
+                db.incidents.unshift({ id: 'SC-' + String(db.incidents.length + 1).padStart(3, '0'), date: `${UTT.nowDate()} ${UTT.nowTime()}`, type: 'Mất thẻ RFID', plate: v.plate, rfid: v.rfid, sessionId: '', fee: db.settings.lostCardFee || 50000, status: 'Mới ghi nhận', handler: 'Chờ bảo vệ xử lý', note: 'Chủ xe báo mất thẻ khẩn cấp từ Cổng cá nhân (CN-13).', evidence: '' });
+                UTT.saveDB(db);
+                UTT.logAudit('Báo mất thẻ khẩn cấp (CN-13)', v.rfid, `Đã khóa thẻ xe ${v.plate}`);
+                UTT.toast(`Đã tạm khóa khẩn cấp thẻ ${v.rfid} và gửi cảnh báo cho Bảo vệ!`, 'ok'); render();
+            };
+
+            document.getElementById('ptMonth').onchange = render;
+            render();
+        }
+    </script>
+</body>
+</html>

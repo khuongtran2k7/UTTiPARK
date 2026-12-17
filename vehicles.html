@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phương tiện & Chủ xe - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Quản lý phương tiện & Chủ xe</h1>
+        <p>CN-09 · Hồ sơ thống nhất (SV, GV, CB, Khách vãng lai), nhiều xe trên 1 chủ xe và Danh sách đen (Blacklist).</p>
+    </div>
+    <a href="dashboard.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Tổng quan</a>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="tabOwners"><i class="fa-solid fa-users"></i> Chủ xe</button>
+    <button class="tab-btn" data-tab="tabVehicles"><i class="fa-solid fa-motorcycle"></i> Phương tiện & Thẻ</button>
+    <button class="tab-btn" data-tab="tabBlacklist"><i class="fa-solid fa-ban"></i> Danh sách đen (Blacklist)</button>
+</div>
+
+<section class="tab-panel active" id="tabOwners">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Danh sách chủ xe</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddOwner"><i class="fa-solid fa-user-plus"></i> Thêm chủ xe</button>
+        </div>
+        <div class="filter-bar"><input type="text" id="owSearch" class="form-control" placeholder="Tìm họ tên, mã SV/CB, SĐT..."></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Họ tên</th><th>Mã SV/CB</th><th>Lớp/Khoa</th><th>SĐT & Email</th><th>Nhóm</th><th>Số xe</th><th>Thao tác</th></tr></thead><tbody id="owBody"></tbody></table></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="tabVehicles">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Danh sách phương tiện</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddVeh"><i class="fa-solid fa-plus"></i> Thêm phương tiện</button>
+        </div>
+        <div class="filter-bar"><input type="text" id="vhSearch" class="form-control" placeholder="Tìm biển số, mã thẻ RFID, hãng xe..."></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Biển số</th><th>Loại xe</th><th>Hãng / Màu</th><th>Chủ xe</th><th>Thẻ RFID</th><th>Thao tác</th></tr></thead><tbody id="vhBody"></tbody></table></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="tabBlacklist">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Danh sách đen (Blacklist)</h3>
+            <button type="button" class="btn btn-danger btn-sm" id="btnAddBL"><i class="fa-solid fa-flag"></i> Gắn cờ vi phạm</button>
+        </div>
+        <p class="panel-sub" style="margin-bottom:12px;">Biển số hoặc thẻ RFID đang có hiệu lực chặn sẽ bật cảnh báo đỏ tại làn vào (CN-04).</p>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Biển số</th><th>Mã RFID</th><th>Lý do</th><th>Ngày áp dụng</th><th>Hiệu lực</th><th>Thao tác</th></tr></thead><tbody id="blBody"></tbody></table></div>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="owModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Thêm / Sửa chủ xe</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="owForm">
+            <input type="hidden" id="owId">
+            <div class="form-grid">
+                <div class="form-group"><label>Họ và tên</label><input id="owName" class="form-control" required></div>
+                <div class="form-group"><label>Mã SV / Mã CB</label><input id="owCode" class="form-control" required></div>
+                <div class="form-group"><label>Lớp / Khoa / Phòng ban</label><input id="owUnit" class="form-control" required></div>
+                <div class="form-group"><label>Nhóm đối tượng</label><select id="owGroup" class="form-control"><option>Sinh viên</option><option>Giảng viên</option><option>Cán bộ</option><option>Khách vãng lai</option></select></div>
+                <div class="form-group"><label>Số điện thoại</label><input id="owPhone" class="form-control"></div>
+                <div class="form-group"><label>Email</label><input id="owEmail" type="email" class="form-control"></div>
+            </div>
+            <div class="modal-foot"><button type="submit" class="btn btn-navy">Lưu chủ xe</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="vhModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Thêm / Sửa phương tiện</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="vhForm">
+            <input type="hidden" id="vhId">
+            <div class="form-grid">
+                <div class="form-group"><label>Chủ xe</label><select id="vhOwner" class="form-control" required></select></div>
+                <div class="form-group"><label>Biển số xe</label><input id="vhPlate" class="form-control" required style="text-transform:uppercase;"></div>
+                <div class="form-group"><label>Loại xe</label><select id="vhType" class="form-control"><option>Xe máy</option><option>Ô tô</option><option>Xe đạp điện</option></select></div>
+                <div class="form-group"><label>Mã thẻ RFID liên kết</label><input id="vhRfid" class="form-control" placeholder="04:XX:XX:XX:XX" required></div>
+                <div class="form-group"><label>Hãng / Dòng xe</label><input id="vhBrand" class="form-control"></div>
+                <div class="form-group"><label>Màu xe</label><input id="vhColor" class="form-control"></div>
+            </div>
+            <div class="modal-foot"><button type="submit" class="btn btn-navy">Lưu phương tiện</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="blModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Thêm vào Danh sách đen</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="blForm">
+            <div class="form-grid">
+                <div class="form-group"><label>Biển số vi phạm</label><input id="blPlate" class="form-control" required style="text-transform:uppercase;"></div>
+                <div class="form-group"><label>Mã thẻ RFID (nếu có)</label><input id="blRfid" class="form-control"></div>
+            </div>
+            <div class="form-group"><label>Lý do gắn cờ</label><textarea id="blReason" class="form-control" required></textarea></div>
+            <div class="modal-foot"><button type="submit" class="btn btn-danger">Áp dụng chặn</button></div>
+        </form>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'vehicles', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            const urlQ = new URLSearchParams(location.search).get('q') || '';
+            if (urlQ) { document.getElementById('owSearch').value = urlQ; document.getElementById('vhSearch').value = urlQ; }
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.onclick = () => {
+                    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+                };
+            });
+
+            function renderAll() {
+                const db = UTT.loadDB();
+                const oq = document.getElementById('owSearch').value.trim().toLowerCase();
+                const ows = db.owners.filter(o => !oq || `${o.name} ${o.code} ${o.phone} ${o.unit}`.toLowerCase().includes(oq));
+                document.getElementById('owBody').innerHTML = ows.length ? ows.map(o => {
+                    const cnt = db.vehicles.filter(v => v.ownerId === o.id).length;
+                    return `<tr><td><strong>${UTT.esc(o.name)}</strong></td><td>${UTT.esc(o.code)}</td><td>${UTT.esc(o.unit)}</td><td>${UTT.esc(o.phone || '—')}<br><small style="color:var(--text-secondary);">${UTT.esc(o.email || '')}</small></td><td><span class="badge badge-info">${UTT.esc(o.group)}</span></td><td>${cnt}</td><td><button class="btn btn-outline btn-sm" onclick="window._editOw('${o.id}')">Sửa</button> <button class="btn btn-danger btn-sm" onclick="window._delOw('${o.id}')">Xóa</button></td></tr>`;
+                }).join('') : '<tr><td colspan="7" class="empty-row">Không có chủ xe phù hợp.</td></tr>';
+
+                const vq = document.getElementById('vhSearch').value.trim().toLowerCase();
+                const vhs = db.vehicles.filter(v => !vq || `${v.plate} ${v.rfid} ${v.brand}`.toLowerCase().includes(vq));
+                document.getElementById('vhBody').innerHTML = vhs.length ? vhs.map(v => {
+                    const o = db.owners.find(x => x.id === v.ownerId);
+                    return `<tr><td><span class="plate-tag">${UTT.esc(v.plate)}</span></td><td>${UTT.esc(v.type)}</td><td>${UTT.esc(v.brand || '—')} · ${UTT.esc(v.color || '—')}</td><td>${UTT.esc(o ? o.name : '—')}</td><td><strong>${UTT.esc(v.rfid)}</strong> ${v.cardLocked ? '<span class="badge badge-danger">Khóa</span>' : ''}</td><td><button class="btn btn-outline btn-sm" onclick="window._editVh('${v.id}')">Sửa</button> <a href="history.html" class="btn btn-outline btn-sm" title="Lịch sử"><i class="fa-solid fa-clock-rotate-left"></i></a> <button class="btn btn-danger btn-sm" onclick="window._delVh('${v.id}')">Xóa</button></td></tr>`;
+                }).join('') : '<tr><td colspan="6" class="empty-row">Không có phương tiện phù hợp.</td></tr>';
+
+                document.getElementById('blBody').innerHTML = db.blacklist.length ? db.blacklist.map(b => `
+                    <tr><td><span class="plate-tag">${UTT.esc(b.plate)}</span></td><td>${UTT.esc(b.rfid || '—')}</td><td>${UTT.esc(b.reason)}</td><td>${UTT.formatDateVN(b.appliedDate)}</td><td><span class="badge ${b.active ? 'badge-danger' : 'badge-neutral'}">${b.active ? 'Đang chặn' : 'Đã gỡ'}</span></td><td><button class="btn btn-sm ${b.active ? 'btn-success' : 'btn-danger'}" onclick="window._toggleBL('${b.id}')">${b.active ? 'Gỡ chặn' : 'Chặn lại'}</button></td></tr>
+                `).join('') : '<tr><td colspan="6" class="empty-row">Danh sách đen hiện đang trống.</td></tr>';
+            }
+
+            document.getElementById('btnAddOwner').onclick = () => { document.getElementById('owForm').reset(); document.getElementById('owId').value = ''; document.getElementById('owModal').classList.add('open'); };
+            window._editOw = id => {
+                const o = UTT.loadDB().owners.find(x => x.id === id); if (!o) return;
+                document.getElementById('owId').value = o.id; document.getElementById('owName').value = o.name;
+                document.getElementById('owCode').value = o.code; document.getElementById('owUnit').value = o.unit;
+                document.getElementById('owGroup').value = o.group; document.getElementById('owPhone').value = o.phone || '';
+                document.getElementById('owEmail').value = o.email || '';
+                document.getElementById('owModal').classList.add('open');
+            };
+            window._delOw = id => {
+                const db = UTT.loadDB();
+                const ownedPlates = db.vehicles.filter(v => v.ownerId === id).map(v => v.plate);
+                const parked = db.sessions.some(s => s.status === 'Đang gửi' && ownedPlates.includes(s.plate));
+                if (parked) return UTT.toast('Không thể xóa chủ xe đang có phương tiện Đang gửi trong bãi!', 'err');
+                db.owners = db.owners.filter(o => o.id !== id);
+                db.vehicles = db.vehicles.filter(v => v.ownerId !== id);
+                UTT.saveDB(db); renderAll(); UTT.toast('Đã xóa hồ sơ chủ xe.', 'ok');
+            };
+            document.getElementById('owForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const id = document.getElementById('owId').value;
+                const payload = { name: document.getElementById('owName').value.trim(), code: document.getElementById('owCode').value.trim(), unit: document.getElementById('owUnit').value.trim(), group: document.getElementById('owGroup').value, phone: document.getElementById('owPhone').value.trim(), email: document.getElementById('owEmail').value.trim() };
+                if (id) { const idx = db.owners.findIndex(x => x.id === id); db.owners[idx] = { ...db.owners[idx], ...payload }; }
+                else { db.owners.unshift({ id: 'O-' + Date.now(), userId: null, ...payload }); }
+                UTT.saveDB(db); document.getElementById('owModal').classList.remove('open'); renderAll(); UTT.toast('Đã lưu chủ xe.', 'ok');
+            };
+
+            function fillOwnerSelect() {
+                const db = UTT.loadDB();
+                document.getElementById('vhOwner').innerHTML = db.owners.map(o => `<option value="${o.id}">${UTT.esc(o.name)} (${UTT.esc(o.code)})</option>`).join('');
+            }
+            document.getElementById('btnAddVeh').onclick = () => { fillOwnerSelect(); document.getElementById('vhForm').reset(); document.getElementById('vhId').value = ''; document.getElementById('vhModal').classList.add('open'); };
+            window._editVh = id => {
+                fillOwnerSelect();
+                const v = UTT.loadDB().vehicles.find(x => x.id === id); if (!v) return;
+                document.getElementById('vhId').value = v.id; document.getElementById('vhOwner').value = v.ownerId;
+                document.getElementById('vhPlate').value = v.plate; document.getElementById('vhType').value = v.type;
+                document.getElementById('vhRfid').value = v.rfid; document.getElementById('vhBrand').value = v.brand || '';
+                document.getElementById('vhColor').value = v.color || '';
+                document.getElementById('vhModal').classList.add('open');
+            };
+            window._delVh = id => {
+                const db = UTT.loadDB();
+                const v = db.vehicles.find(x => x.id === id); if (!v) return;
+                if (db.sessions.some(s => s.status === 'Đang gửi' && UTT.normPlate(s.plate) === UTT.normPlate(v.plate))) {
+                    return UTT.toast('Không thể xóa xe đang có lượt Đang gửi trong bãi!', 'err');
+                }
+                db.vehicles = db.vehicles.filter(x => x.id !== id);
+                UTT.saveDB(db); renderAll(); UTT.toast('Đã xóa phương tiện.', 'ok');
+            };
+            document.getElementById('vhForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const id = document.getElementById('vhId').value;
+                const plate = document.getElementById('vhPlate').value.trim().toUpperCase();
+                const rfid = document.getElementById('vhRfid').value.trim().toUpperCase();
+                if (db.vehicles.some(x => x.id !== id && (UTT.normPlate(x.plate) === UTT.normPlate(plate) || x.rfid === rfid))) {
+                    return UTT.toast('Biển số hoặc mã thẻ RFID đã tồn tại trong hệ thống.', 'err');
+                }
+                const payload = { ownerId: document.getElementById('vhOwner').value, plate, type: document.getElementById('vhType').value, rfid, brand: document.getElementById('vhBrand').value.trim(), color: document.getElementById('vhColor').value.trim() };
+                if (id) { const idx = db.vehicles.findIndex(x => x.id === id); db.vehicles[idx] = { ...db.vehicles[idx], ...payload }; }
+                else { db.vehicles.unshift({ id: 'V-' + Date.now(), cardLocked: false, photo: '', ...payload }); }
+                UTT.saveDB(db); document.getElementById('vhModal').classList.remove('open'); renderAll(); UTT.toast('Đã lưu phương tiện.', 'ok');
+            };
+
+            document.getElementById('btnAddBL').onclick = () => { document.getElementById('blForm').reset(); document.getElementById('blModal').classList.add('open'); };
+            document.getElementById('blForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const plate = document.getElementById('blPlate').value.trim().toUpperCase();
+                const rfid = document.getElementById('blRfid').value.trim().toUpperCase();
+                const reason = document.getElementById('blReason').value.trim();
+                db.blacklist.unshift({ id: 'BL-' + Date.now(), plate, rfid, reason, appliedDate: UTT.nowDate(), active: true });
+                UTT.saveDB(db);
+                UTT.logAudit('Thêm vào Danh sách đen', plate, reason);
+                document.getElementById('blModal').classList.remove('open'); renderAll(); UTT.toast('Đã thêm vào Blacklist.', 'ok');
+            };
+            window._toggleBL = id => {
+                const db = UTT.loadDB();
+                const b = db.blacklist.find(x => x.id === id); if (!b) return;
+                b.active = !b.active;
+                UTT.saveDB(db);
+                UTT.logAudit(b.active ? 'Kích hoạt lại Blacklist' : 'Gỡ Blacklist', b.plate, b.active ? 'Đã gỡ → Đang chặn' : 'Đang chặn → Đã gỡ');
+                renderAll();
+            };
+
+            document.getElementById('owSearch').oninput = renderAll;
+            document.getElementById('vhSearch').oninput = renderAll;
+            renderAll();
+        }
+    </script>
+</body>
+</html>

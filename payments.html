@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán & Biên lai - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Thanh toán & Biên lai điện tử</h1>
+        <p>CN-07 · Tiền mặt (tự tính tiền thừa), chuyển khoản QR động, in biên lai mã duy nhất và chốt quỹ ca trực.</p>
+    </div>
+    <a href="dashboard.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Tổng quan</a>
+</div>
+
+<section class="grid-4" id="payKpis"></section>
+
+<div class="panel">
+    <div class="filter-bar">
+        <input type="text" id="pQuery" class="form-control" placeholder="Mã phiếu / biển số">
+        <select id="pStatus" class="form-control"><option value="">Mọi trạng thái</option><option>Đã thanh toán</option><option>Chờ thanh toán</option><option>Đã hủy</option></select>
+        <select id="pMethod" class="form-control"><option value="">Mọi hình thức</option><option>Tiền mặt</option><option>Chuyển khoản QR</option></select>
+        <select id="pShift" class="form-control"><option value="">Tất cả ca trực</option><option value="CA-1">Ca sáng (CA-1)</option><option value="CA-2">Ca chiều (CA-2)</option></select>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Mã biên lai</th><th>Thời gian</th><th>Nội dung</th><th>Biển số</th><th>Số tiền</th><th>Hình thức</th><th>Nhân viên / Ca</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="payBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="rcModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Biên lai điện tử UTT iPark</h3><button class="modal-close" type="button" id="rcClose">&times;</button></div>
+        <div class="receipt-box" id="rcContent"></div>
+        <div class="modal-foot no-print">
+            <button type="button" class="btn btn-outline" id="rcCancel">Đóng</button>
+            <button type="button" class="btn btn-navy" onclick="window.print()"><i class="fa-solid fa-print"></i> In biên lai</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="collectModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Thu tiền giao dịch</h3><button class="modal-close" type="button" id="colClose">&times;</button></div>
+        <div id="colDetails"></div>
+        <div class="form-group" style="margin-top:10px;"><label>Hình thức</label><select id="colMethod" class="form-control"><option>Tiền mặt</option><option>Chuyển khoản QR</option></select></div>
+        <div id="colCash"><div class="form-group"><label>Tiền khách đưa</label><input type="number" id="colGiven" class="form-control" step="1000"></div><div id="colChange" class="alert-box info">Tiền thối lại: <strong>0đ</strong></div></div>
+        <div id="colQr" style="display:none;text-align:center;padding:12px;background:var(--bg-main);border-radius:12px;"></div>
+        <div class="modal-foot"><button type="button" class="btn btn-success" id="colConfirm"><i class="fa-solid fa-check"></i> Xác nhận Đã thanh toán</button></div>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'payments', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            let activePayId = null;
+            function render() {
+                const db = UTT.loadDB();
+                const q = document.getElementById('pQuery').value.trim().toLowerCase();
+                const st = document.getElementById('pStatus').value;
+                const mt = document.getElementById('pMethod').value;
+                const sh = document.getElementById('pShift').value;
+                const list = db.payments.filter(p =>
+                    (!st || p.status === st) && (!mt || p.method === mt) && (!sh || p.shiftId === sh) &&
+                    (!q || `${p.id} ${p.plate} ${p.refType}`.toLowerCase().includes(q))
+                );
+                const paid = list.filter(p => p.status === 'Đã thanh toán');
+                const cash = paid.filter(p => p.method === 'Tiền mặt').reduce((s, p) => s + Number(p.amount), 0);
+                const qr = paid.filter(p => p.method !== 'Tiền mặt').reduce((s, p) => s + Number(p.amount), 0);
+                const pend = list.filter(p => p.status === 'Chờ thanh toán').length;
+
+                document.getElementById('payKpis').innerHTML = `
+                    <div class="kpi-card"><div class="kpi-top"><span>Tổng đã thu</span><div class="kpi-icon icon-green"><i class="fa-solid fa-sack-dollar"></i></div></div><div class="kpi-val">${UTT.money(cash + qr)}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tiền mặt</span><div class="kpi-icon icon-orange"><i class="fa-solid fa-money-bill-wave"></i></div></div><div class="kpi-val">${UTT.money(cash)}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Chuyển khoản QR</span><div class="kpi-icon icon-blue"><i class="fa-solid fa-qrcode"></i></div></div><div class="kpi-val">${UTT.money(qr)}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Chờ thanh toán</span><div class="kpi-icon icon-red"><i class="fa-solid fa-hourglass-half"></i></div></div><div class="kpi-val">${pend}</div></div>
+                `;
+
+                document.getElementById('payBody').innerHTML = list.length ? list.map(p => {
+                    const cls = p.status === 'Đã thanh toán' ? 'badge-success' : p.status === 'Chờ thanh toán' ? 'badge-warning' : 'badge-neutral';
+                    return `<tr>
+                        <td><strong>${UTT.esc(p.id)}</strong></td>
+                        <td>${UTT.esc(p.date)}</td>
+                        <td>${UTT.esc(p.refType)} (${UTT.esc(p.refId)})</td>
+                        <td><span class="plate-tag">${UTT.esc(p.plate)}</span></td>
+                        <td><strong>${UTT.money(p.amount)}</strong></td>
+                        <td>${UTT.esc(p.method)}</td>
+                        <td>${UTT.esc(p.staffName)} · ${UTT.esc(p.shiftId)}</td>
+                        <td><span class="badge ${cls}">${UTT.esc(p.status)}</span></td>
+                        <td style="display:flex;gap:6px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="window._showReceipt('${p.id}')"><i class="fa-solid fa-receipt"></i></button>
+                            ${p.status === 'Chờ thanh toán' ? `<button type="button" class="btn btn-success btn-sm" onclick="window._collect('${p.id}')">Thu tiền</button><button type="button" class="btn btn-danger btn-sm" onclick="window._cancelPay('${p.id}')">Hủy</button>` : ''}
+                        </td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="9" class="empty-row">Chưa có giao dịch phù hợp.</td></tr>';
+            }
+
+            window._showReceipt = id => {
+                const p = UTT.loadDB().payments.find(x => x.id === id); if (!p) return;
+                document.getElementById('rcContent').innerHTML = `
+                    <div style="text-align:center;margin-bottom:12px;">
+                        <strong style="font-size:17px;">UTT iPARK · BIÊN LAI ĐIỆN TỬ</strong>
+                        <div style="font-size:12px;color:var(--text-secondary);">Trường Đại học Công nghệ Giao thông Vận tải</div>
+                    </div>
+                    <div class="receipt-row"><span>Mã phiếu</span><strong>${UTT.esc(p.id)}</strong></div>
+                    <div class="receipt-row"><span>Thời gian</span><strong>${UTT.esc(p.date)}</strong></div>
+                    <div class="receipt-row"><span>Loại dịch vụ</span><strong>${UTT.esc(p.refType)}</strong></div>
+                    <div class="receipt-row"><span>Biển số xe</span><strong>${UTT.esc(p.plate)} (${UTT.esc(p.vehicleType)})</strong></div>
+                    <div class="receipt-row"><span>Khoảng thời gian / Gói</span><strong>${UTT.esc(p.timeRange)}</strong></div>
+                    <div class="receipt-row"><span>Hình thức</span><strong>${UTT.esc(p.method)}</strong></div>
+                    <div class="receipt-row"><span>Nhân viên thu</span><strong>${UTT.esc(p.staffName)}</strong></div>
+                    <div class="receipt-row"><span>Trạng thái</span><strong>${UTT.esc(p.status)}</strong></div>
+                    <div class="receipt-row"><span>Thành tiền</span><strong class="receipt-total">${UTT.money(p.amount)}</strong></div>
+                `;
+                document.getElementById('rcModal').classList.add('open');
+                document.getElementById('rcModal').classList.add('print-target');
+            };
+
+            window._collect = id => {
+                const p = UTT.loadDB().payments.find(x => x.id === id); if (!p) return;
+                activePayId = id;
+                document.getElementById('colDetails').innerHTML = `<div class="receipt-row"><span>Biên lai</span><strong>${UTT.esc(p.id)}</strong></div><div class="receipt-row"><span>Biển số</span><strong>${UTT.esc(p.plate)}</strong></div><div class="receipt-row"><span>Số tiền</span><strong class="receipt-total">${UTT.money(p.amount)}</strong></div>`;
+                document.getElementById('colMethod').value = p.method;
+                document.getElementById('colGiven').value = p.amount;
+                const isQr = p.method !== 'Tiền mặt';
+                document.getElementById('colCash').style.display = isQr ? 'none' : 'block';
+                document.getElementById('colQr').style.display = isQr ? 'block' : 'none';
+                document.getElementById('colQr').innerHTML = UTT.makeOfflineQRSVG(`${p.id} ${p.amount}`) + `<div style="font-size:12px;margin-top:6px;">CK: ${UTT.esc(p.id)} ${UTT.money(p.amount)}</div>`;
+                document.getElementById('collectModal').classList.add('open');
+            };
+
+            document.getElementById('colMethod').onchange = e => {
+                const isQr = e.target.value !== 'Tiền mặt';
+                document.getElementById('colCash').style.display = isQr ? 'none' : 'block';
+                document.getElementById('colQr').style.display = isQr ? 'block' : 'none';
+            };
+            document.getElementById('colGiven').oninput = e => {
+                const p = UTT.loadDB().payments.find(x => x.id === activePayId); if (!p) return;
+                const diff = Number(e.target.value || 0) - p.amount;
+                document.getElementById('colChange').innerHTML = diff >= 0 ? `Tiền thối lại: <strong>${UTT.money(diff)}</strong>` : `<span style="color:var(--c-danger);">Thiếu: ${UTT.money(-diff)}</span>`;
+            };
+            document.getElementById('colConfirm').onclick = () => {
+                const db = UTT.loadDB();
+                const p = db.payments.find(x => x.id === activePayId); if (!p) return;
+                const m = document.getElementById('colMethod').value;
+                const g = Number(document.getElementById('colGiven').value || 0);
+                if (m === 'Tiền mặt' && g < p.amount) return UTT.toast('Số tiền khách đưa chưa đủ.', 'err');
+                p.method = m; p.status = 'Đã thanh toán'; p.staffName = ctx.user.name;
+                p.cashGiven = m === 'Tiền mặt' ? g : 0; p.change = m === 'Tiền mặt' ? g - p.amount : 0;
+                UTT.saveDB(db);
+                UTT.logAudit('Xác nhận thanh toán', p.id, `Chờ thanh toán → Đã thanh toán (${UTT.money(p.amount)}, ${m})`);
+                document.getElementById('collectModal').classList.remove('open');
+                UTT.toast(`Đã thu tiền phiếu ${p.id}.`, 'ok');
+                render();
+            };
+
+            window._cancelPay = id => {
+                const db = UTT.loadDB();
+                const p = db.payments.find(x => x.id === id); if (!p) return;
+                p.status = 'Đã hủy';
+                UTT.saveDB(db);
+                UTT.logAudit('Hủy giao dịch thanh toán', p.id, 'Chờ thanh toán → Đã hủy');
+                render();
+            };
+
+            ['pQuery', 'pStatus', 'pMethod', 'pShift'].forEach(id => {
+                document.getElementById(id).addEventListener('input', render);
+                document.getElementById(id).addEventListener('change', render);
+            });
+            document.getElementById('rcClose').onclick = () => document.getElementById('rcModal').classList.remove('open', 'print-target');
+            document.getElementById('rcCancel').onclick = () => document.getElementById('rcModal').classList.remove('open', 'print-target');
+            document.getElementById('colClose').onclick = () => document.getElementById('collectModal').classList.remove('open');
+            render();
+        }
+    </script>
+</body>
+</html>

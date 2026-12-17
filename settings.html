@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình & Audit log - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Cấu hình hệ thống, Tài khoản & Audit log</h1>
+        <p>CN-12 & CN-03 (Chỉ dành cho Quản trị viên) · Thay đổi bảng giá, thông số bãi, ca trực, tài khoản và nhật ký chỉ đọc.</p>
+    </div>
+    <button type="button" class="btn btn-danger btn-sm" id="btnResetDemo"><i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu mẫu</button>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="sPricing"><i class="fa-solid fa-tags"></i> Bảng giá</button>
+    <button class="tab-btn" data-tab="sParams"><i class="fa-solid fa-sliders"></i> Thông số bãi</button>
+    <button class="tab-btn" data-tab="sShifts"><i class="fa-solid fa-clock"></i> Ca trực & Bàn giao</button>
+    <button class="tab-btn" data-tab="sAccounts"><i class="fa-solid fa-users-gear"></i> Tài khoản (CN-03)</button>
+    <button class="tab-btn" data-tab="sAudit"><i class="fa-solid fa-shield-halved"></i> Audit log (chỉ đọc)</button>
+</div>
+
+<section class="tab-panel active" id="sPricing">
+    <div class="panel">
+        <div class="panel-head"><h3>Cấu hình bảng giá gửi xe</h3></div>
+        <form id="priceForm">
+            <div class="form-grid-3">
+                <div class="form-group"><label>Vé lượt ban ngày - Xe máy</label><input type="number" id="pDayM" class="form-control"></div>
+                <div class="form-group"><label>Vé lượt ban ngày - Ô tô</label><input type="number" id="pDayC" class="form-control"></div>
+                <div class="form-group"><label>Vé lượt ban ngày - Xe đạp điện</label><input type="number" id="pDayE" class="form-control"></div>
+                <div class="form-group"><label>Vé lượt ban đêm - Xe máy</label><input type="number" id="pNightM" class="form-control"></div>
+                <div class="form-group"><label>Vé lượt ban đêm - Ô tô</label><input type="number" id="pNightC" class="form-control"></div>
+                <div class="form-group"><label>Vé lượt qua đêm - Xe máy</label><input type="number" id="pOverM" class="form-control"></div>
+                <div class="form-group"><label>Vé tháng - Sinh viên</label><input type="number" id="pMonSV" class="form-control"></div>
+                <div class="form-group"><label>Vé tháng - Giảng viên</label><input type="number" id="pMonGV" class="form-control"></div>
+                <div class="form-group"><label>Phí đền bù mất thẻ RFID</label><input type="number" id="pLost" class="form-control"></div>
+            </div>
+            <button type="submit" class="btn btn-navy"><i class="fa-solid fa-floppy-disk"></i> Lưu bảng giá</button>
+        </form>
+    </div>
+</section>
+
+<section class="tab-panel" id="sParams">
+    <div class="panel">
+        <div class="panel-head"><h3>Thông số vận hành bãi đỗ</h3></div>
+        <form id="paramForm">
+            <div class="form-grid-3">
+                <div class="form-group"><label>Ngưỡng % cảnh báo bãi sắp đầy</label><input type="number" id="pmNear" min="10" max="100" class="form-control"></div>
+                <div class="form-group"><label>Số ngày nhắc gia hạn vé tháng</label><input type="number" id="pmRenew" min="1" max="60" class="form-control"></div>
+                <div class="form-group"><label>Số ngày cảnh báo xe bỏ quên</label><input type="number" id="pmOver" min="1" max="90" class="form-control"></div>
+            </div>
+            <button type="submit" class="btn btn-navy"><i class="fa-solid fa-floppy-disk"></i> Lưu thông số</button>
+        </form>
+    </div>
+</section>
+
+<section class="tab-panel" id="sShifts">
+    <div class="panel">
+        <div class="panel-head"><h3>Quản lý ca trực & Đối chiếu chốt quỹ</h3></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Mã ca</th><th>Tên ca / Ngày</th><th>Nhân viên</th><th>Tiền mặt (HT / Thực)</th><th>QR (HT / Thực)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="shiftBody"></tbody></table></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="sAccounts">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Quản lý tài khoản hệ thống</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddAcc"><i class="fa-solid fa-user-plus"></i> Tạo tài khoản</button>
+        </div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="accBody"></tbody></table></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="sAudit">
+    <div class="panel">
+        <div class="panel-head"><h3>Nhật ký thao tác nhạy cảm (Audit log — Chỉ đọc)</h3></div>
+        <div class="filter-bar"><input type="text" id="auFilter" class="form-control" placeholder="Lọc người làm, hành động, đối tượng..."></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Giá trị cũ → mới</th></tr></thead><tbody id="auBody"></tbody></table></div>
+    </div>
+</section>
+
+<div class="modal-backdrop" id="accModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Tạo tài khoản mới</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="accForm">
+            <div class="form-grid">
+                <div class="form-group"><label>Họ tên</label><input id="acName" class="form-control" required></div>
+                <div class="form-group"><label>Mã SV / CB</label><input id="acCode" class="form-control" required></div>
+                <div class="form-group"><label>Email đăng nhập</label><input type="email" id="acEmail" class="form-control" required></div>
+                <div class="form-group"><label>Đơn vị / Lớp</label><input id="acDept" class="form-control" required></div>
+                <div class="form-group"><label>Vai trò</label><select id="acRole" class="form-control"><option value="USER">Sinh viên / GV / CB</option><option value="STAFF">Vận hành / Bảo vệ</option><option value="ADMIN">Quản trị viên (Admin)</option></select></div>
+                <div class="form-group"><label>Mật khẩu khởi tạo</label><input id="acPwd" class="form-control" value="123456" required></div>
+            </div>
+            <div class="modal-foot"><button type="submit" class="btn btn-navy">Tạo tài khoản</button></div>
+        </form>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'settings', allowedRoles: ['ADMIN'] });
+        if (ctx && !ctx.denied) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.onclick = () => {
+                    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+                };
+            });
+
+            function loadForms() {
+                const s = UTT.loadDB().settings;
+                document.getElementById('pDayM').value = s.dayPrice['Xe máy'];
+                document.getElementById('pDayC').value = s.dayPrice['Ô tô'];
+                document.getElementById('pDayE').value = s.dayPrice['Xe đạp điện'];
+                document.getElementById('pNightM').value = s.nightPrice['Xe máy'];
+                document.getElementById('pNightC').value = s.nightPrice['Ô tô'];
+                document.getElementById('pOverM').value = s.overnightPrice['Xe máy'];
+                document.getElementById('pMonSV').value = s.monthlyPrice['Sinh viên'];
+                document.getElementById('pMonGV').value = s.monthlyPrice['Giảng viên'];
+                document.getElementById('pLost').value = s.lostCardFee;
+                document.getElementById('pmNear').value = s.nearFullPct;
+                document.getElementById('pmRenew').value = s.renewWarnDays;
+                document.getElementById('pmOver').value = s.overdueDays;
+            }
+
+            document.getElementById('priceForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const oldCar = db.settings.dayPrice['Ô tô'];
+                db.settings.dayPrice['Xe máy'] = Number(document.getElementById('pDayM').value);
+                db.settings.dayPrice['Ô tô'] = Number(document.getElementById('pDayC').value);
+                db.settings.dayPrice['Xe đạp điện'] = Number(document.getElementById('pDayE').value);
+                db.settings.nightPrice['Xe máy'] = Number(document.getElementById('pNightM').value);
+                db.settings.nightPrice['Ô tô'] = Number(document.getElementById('pNightC').value);
+                db.settings.overnightPrice['Xe máy'] = Number(document.getElementById('pOverM').value);
+                db.settings.monthlyPrice['Sinh viên'] = Number(document.getElementById('pMonSV').value);
+                db.settings.monthlyPrice['Giảng viên'] = Number(document.getElementById('pMonGV').value);
+                db.settings.lostCardFee = Number(document.getElementById('pLost').value);
+                UTT.saveDB(db);
+                UTT.logAudit('Cập nhật bảng giá gửi xe', 'Cấu hình bảng giá', `Ô tô ban ngày: ${UTT.money(oldCar)} → ${UTT.money(db.settings.dayPrice['Ô tô'])}`);
+                UTT.toast('Đã lưu bảng giá và ghi Audit log!', 'ok');
+                renderTables();
+            };
+
+            document.getElementById('paramForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const oldN = db.settings.nearFullPct;
+                db.settings.nearFullPct = Number(document.getElementById('pmNear').value);
+                db.settings.renewWarnDays = Number(document.getElementById('pmRenew').value);
+                db.settings.overdueDays = Number(document.getElementById('pmOver').value);
+                UTT.saveDB(db);
+                UTT.logAudit('Cập nhật thông số bãi đỗ', 'Thông số cảnh báo', `Ngưỡng đầy: ${oldN}% → ${db.settings.nearFullPct}%`);
+                UTT.toast('Đã lưu thông số bãi đỗ.', 'ok');
+                renderTables();
+            };
+
+            function renderTables() {
+                const db = UTT.loadDB();
+                document.getElementById('shiftBody').innerHTML = db.shifts.map(sh => `
+                    <tr><td><strong>${UTT.esc(sh.id)}</strong></td><td>${UTT.esc(sh.name)}<br><small>${UTT.formatDateVN(sh.date)}</small></td><td>${UTT.esc(sh.staff)}</td><td>${UTT.money(sh.expectedCash)} / <strong>${UTT.money(sh.actualCash)}</strong></td><td>${UTT.money(sh.expectedQR)} / <strong>${UTT.money(sh.actualQR)}</strong></td><td><span class="badge ${sh.status === 'Đã chốt' ? 'badge-success' : 'badge-warning'}">${UTT.esc(sh.status)}</span></td><td>${sh.status === 'Đang mở' ? `<button class="btn btn-navy btn-sm" onclick="window._closeShift('${sh.id}')">Chốt ca</button>` : 'Đã chốt'}</td></tr>
+                `).join('');
+
+                document.getElementById('accBody').innerHTML = db.accounts.map(a => `
+                    <tr><td><strong>${UTT.esc(a.code)}</strong></td><td>${UTT.esc(a.name)}</td><td>${UTT.esc(a.email)}</td><td>${UTT.esc(a.dept)}</td><td><span class="badge badge-info">${UTT.esc(UTT.roleLabel(a.role))}</span></td><td><span class="badge ${a.status === 'active' ? 'badge-success' : 'badge-danger'}">${a.status === 'active' ? 'Hoạt động' : 'Đã khóa'}</span></td><td style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button class="btn btn-outline btn-sm" onclick="window._resetPwd('${a.id}')">Cấp lại MK</button>
+                        ${a.id !== ctx.user.userId ? `<button class="btn btn-sm ${a.status === 'active' ? 'btn-danger' : 'btn-success'}" onclick="window._toggleAcc('${a.id}')">${a.status === 'active' ? 'Khóa' : 'Mở khóa'}</button>` : ''}
+                    </td></tr>
+                `).join('');
+
+                const q = document.getElementById('auFilter').value.trim().toLowerCase();
+                const logs = db.auditLogs.filter(l => !q || `${l.actor} ${l.action} ${l.target} ${l.diff}`.toLowerCase().includes(q));
+                document.getElementById('auBody').innerHTML = logs.length ? logs.map(l => `
+                    <tr><td>${UTT.esc(l.time)}</td><td><strong>${UTT.esc(l.actor)}</strong></td><td>${UTT.esc(l.action)}</td><td>${UTT.esc(l.target)}</td><td>${UTT.esc(l.diff)}</td></tr>
+                `).join('') : '<tr><td colspan="5" class="empty-row">Không có dòng log phù hợp.</td></tr>';
+            }
+
+            window._closeShift = id => {
+                const db = UTT.loadDB();
+                const sh = db.shifts.find(x => x.id === id); if (!sh) return;
+                sh.status = 'Đã chốt'; sh.actualCash = sh.expectedCash; sh.actualQR = sh.expectedQR;
+                UTT.saveDB(db);
+                UTT.logAudit('Chốt ca trực', id, `Tiền mặt: ${UTT.money(sh.actualCash)} · QR: ${UTT.money(sh.actualQR)}`);
+                UTT.toast(`Đã chốt ca ${id}.`, 'ok'); renderTables();
+            };
+
+            window._toggleAcc = id => {
+                const db = UTT.loadDB();
+                const a = db.accounts.find(x => x.id === id); if (!a) return;
+                a.status = a.status === 'active' ? 'locked' : 'active';
+                UTT.saveDB(db);
+                UTT.logAudit(a.status === 'locked' ? 'Khóa tài khoản' : 'Mở khóa tài khoản', a.code, a.status === 'locked' ? 'Hoạt động → Đã khóa' : 'Đã khóa → Hoạt động');
+                renderTables(); UTT.toast('Đã cập nhật trạng thái tài khoản.', 'ok');
+            };
+
+            window._resetPwd = id => {
+                const db = UTT.loadDB();
+                const a = db.accounts.find(x => x.id === id); if (!a) return;
+                a.passwordHash = UTT.simpleHash('123456');
+                UTT.saveDB(db);
+                UTT.logAudit('Admin cấp lại mật khẩu', a.code, 'Đặt lại mật khẩu mặc định (123456)');
+                UTT.toast(`Đã cấp lại mật khẩu cho ${a.code}: 123456`, 'ok');
+                renderTables();
+            };
+
+            document.getElementById('btnAddAcc').onclick = () => document.getElementById('accModal').classList.add('open');
+            document.getElementById('accForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const name = document.getElementById('acName').value.trim();
+                const words = name.split(/\s+/);
+                const initials = ((words[words.length - 2]?.[0] || '') + (words[words.length - 1]?.[0] || '')).toUpperCase() || 'UT';
+                const code = document.getElementById('acCode').value.trim();
+                db.accounts.push({ id: 'U-' + Date.now(), code, email: document.getElementById('acEmail').value.trim(), passwordHash: UTT.simpleHash(document.getElementById('acPwd').value), name, initials, dept: document.getElementById('acDept').value.trim(), role: document.getElementById('acRole').value, status: 'active' });
+                UTT.saveDB(db);
+                UTT.logAudit('Tạo tài khoản mới', code, `${name} (${document.getElementById('acRole').value})`);
+                document.getElementById('accModal').classList.remove('open');
+                renderTables(); UTT.toast('Đã tạo tài khoản.', 'ok');
+            };
+
+            document.getElementById('btnResetDemo').onclick = () => {
+                if (!confirm('Khôi phục toàn bộ dữ liệu mẫu ban đầu?')) return;
+                UTT.resetDB(); UTT.toast('Đã khôi phục dữ liệu mẫu.', 'ok'); setTimeout(() => location.reload(), 500);
+            };
+            document.getElementById('auFilter').oninput = renderTables;
+            loadForms(); renderTables();
+        }
+    </script>
+</body>
+</html>

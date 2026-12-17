@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê & Doanh thu - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Thống kê, Biểu đồ & Doanh thu</h1>
+        <p id="repRoleNote">CN-11 · Biểu đồ lưu lượng theo khung giờ, cơ cấu doanh thu, tỷ lệ lấp đầy và xuất báo cáo.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+        <button type="button" class="btn btn-outline" id="btnRepXls"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+        <button type="button" class="btn btn-navy" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> In / Xuất PDF</button>
+    </div>
+</div>
+
+<div class="panel no-print">
+    <div class="filter-bar" style="margin-bottom:0;">
+        <select id="rPeriod" class="form-control"><option value="all">Toàn bộ dữ liệu</option><option value="today">Hôm nay</option><option value="week">7 ngày gần đây</option><option value="month">Tháng này</option></select>
+        <select id="rZone" class="form-control"><option value="">Tất cả khu</option><option value="A">Khu A</option><option value="B">Khu B</option></select>
+        <select id="rType" class="form-control"><option value="">Mọi loại xe</option><option>Xe máy</option><option>Ô tô</option><option>Xe đạp điện</option></select>
+    </div>
+</div>
+
+<section class="grid-4" id="repKpis"></section>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-chart-column"></i> Lưu lượng xe vào theo khung giờ</h3><span class="panel-sub">Phát hiện giờ cao điểm</span></div>
+        <div id="chartHourly" style="width:100%;overflow-x:auto;"></div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-coins"></i> Doanh thu theo nguồn thu & hình thức</h3></div>
+        <div id="chartRevenue"></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-square-parking"></i> So sánh lấp đầy Khu A vs Khu B</h3></div>
+        <div id="chartZones"></div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-pie-chart"></i> Cơ cấu phương tiện (Xe máy / Ô tô / Xe đạp điện)</h3></div>
+        <div id="chartTypes"></div>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'reports', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            const isStaff = ctx.user.role === 'STAFF';
+            if (isStaff) {
+                document.getElementById('repRoleNote').innerHTML = '<strong>Chế độ Bảo vệ (CN-11):</strong> Bạn chỉ xem thống kê của <strong>ca trực hiện tại (CA-1)</strong>. Admin xem toàn hệ thống.';
+            }
+
+            function filterData() {
+                const db = UTT.loadDB();
+                const per = document.getElementById('rPeriod').value;
+                const z = document.getElementById('rZone').value;
+                const t = document.getElementById('rType').value;
+                const today = UTT.nowDate();
+                const inPeriod = dStr => {
+                    const d = String(dStr || '').slice(0, 10);
+                    if (per === 'today') return d === today;
+                    if (per === 'week') return Math.abs(UTT.daysFromToday(d)) <= 7;
+                    if (per === 'month') return d.slice(0, 7) === today.slice(0, 7);
+                    return true;
+                };
+                const sessions = db.sessions.filter(s => (!isStaff || s.shiftId === 'CA-1') && (!z || s.zone === z) && (!t || s.vehicleType === t) && inPeriod(s.inTime));
+                const payments = db.payments.filter(p => p.status === 'Đã thanh toán' && (!isStaff || p.shiftId === 'CA-1') && (!z || p.zone === z) && (!t || p.vehicleType === t) && inPeriod(p.date));
+                return { db, sessions, payments };
+            }
+
+            function drawBarChartSVG(items, color) {
+                const max = Math.max(1, ...items.map(i => i.val));
+                const w = 500, h = 210, padL = 28, padB = 34, chartH = h - padB - 18, bw = Math.floor((w - padL - 10) / items.length);
+                const bars = items.map((it, idx) => {
+                    const bh = Math.round((it.val / max) * chartH);
+                    const x = padL + idx * bw + 4;
+                    const y = h - padB - bh;
+                    return `<rect x="${x}" y="${y}" width="${Math.max(12, bw - 8)}" height="${bh}" rx="4" fill="${color}"/>
+                            <text x="${x + Math.max(12, bw - 8) / 2}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${it.val}</text>
+                            <text x="${x + Math.max(12, bw - 8) / 2}" y="${h - 14}" text-anchor="middle" font-size="10.5" fill="#64748b">${it.label}</text>`;
+                }).join('');
+                return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;color:var(--text-primary);"><line x1="${padL}" y1="${h - padB}" x2="${w - 8}" y2="${h - padB}" stroke="#94a3b8" stroke-width="1"/>${bars}</svg>`;
+            }
+
+            function render() {
+                const { db, sessions, payments } = filterData();
+                const rev = payments.reduce((s, p) => s + Number(p.amount), 0);
+                const hours = [6, 7, 8, 9, 11, 13, 15, 17, 19];
+                const hourBins = hours.map(hr => ({
+                    label: hr + 'h',
+                    val: sessions.filter(s => Number(String(s.inTime).slice(11, 13)) === hr || (hr === 19 && Number(String(s.inTime).slice(11, 13)) >= 19)).length
+                }));
+                const peak = [...hourBins].sort((a, b) => b.val - a.val)[0];
+                const incCnt = db.incidents.length;
+
+                document.getElementById('repKpis').innerHTML = `
+                    <div class="kpi-card"><div class="kpi-top"><span>Tổng lượt xe</span><div class="kpi-icon icon-blue"><i class="fa-solid fa-car-side"></i></div></div><div class="kpi-val">${sessions.length}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Doanh thu thuần</span><div class="kpi-icon icon-green"><i class="fa-solid fa-coins"></i></div></div><div class="kpi-val">${UTT.money(rev)}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Giờ cao điểm nhất</span><div class="kpi-icon icon-orange"><i class="fa-solid fa-clock"></i></div></div><div class="kpi-val">${peak && peak.val ? peak.label : '—'}</div><div class="kpi-foot">${peak ? peak.val + ' lượt vào' : ''}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tổng sự cố</span><div class="kpi-icon icon-red"><i class="fa-solid fa-triangle-exclamation"></i></div></div><div class="kpi-val">${incCnt}</div></div>
+                `;
+
+                document.getElementById('chartHourly').innerHTML = drawBarChartSVG(hourBins, '#1c3563');
+
+                const revTurn = payments.filter(p => p.refType === 'Vé lượt').reduce((s, p) => s + p.amount, 0);
+                const revMonth = payments.filter(p => p.refType.includes('Vé tháng') || p.refType.includes('Gia hạn')).reduce((s, p) => s + p.amount, 0);
+                const revOther = payments.filter(p => p.refType.includes('sự cố')).reduce((s, p) => s + p.amount, 0);
+                const revCash = payments.filter(p => p.method === 'Tiền mặt').reduce((s, p) => s + p.amount, 0);
+                const revQR = rev - revCash;
+                const rowBar = (lbl, val, max, col) => `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>${lbl}</span><strong>${UTT.money(val)}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${Math.round((val / (max || 1)) * 100)}%;background:${col};"></div></div></div>`;
+                document.getElementById('chartRevenue').innerHTML =
+                    rowBar('Vé lượt', revTurn, rev, '#0866c6') +
+                    rowBar('Vé tháng / Gia hạn', revMonth, rev, '#f39c12') +
+                    rowBar('Phí xử lý sự cố', revOther, rev, '#dc2626') +
+                    '<hr style="border:none;border-top:1px solid var(--border-color);margin:12px 0;">' +
+                    rowBar('Tiền mặt', revCash, rev, '#16a34a') +
+                    rowBar('Chuyển khoản QR', revQR, rev, '#7c3aed');
+
+                document.getElementById('chartZones').innerHTML = db.settings.zones.map(z => {
+                    const zs = db.slots.filter(s => s.zone === z.id && s.status !== 'maintenance');
+                    const occ = zs.filter(s => s.status === 'occupied').length;
+                    const pct = Math.round((occ / (zs.length || 1)) * 100);
+                    return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><strong>${UTT.esc(z.name)}</strong><span>${occ}/${zs.length} (${pct}%)</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct >= 80 ? '#d97706' : '#16a34a'};"></div></div></div>`;
+                }).join('');
+
+                const types = ['Xe máy', 'Ô tô', 'Xe đạp điện'];
+                const tColors = { 'Xe máy': '#0866c6', 'Ô tô': '#f39c12', 'Xe đạp điện': '#16a34a' };
+                const totalS = sessions.length || 1;
+                document.getElementById('chartTypes').innerHTML = types.map(tp => {
+                    const c = sessions.filter(s => s.vehicleType === tp).length;
+                    const pct = Math.round((c / totalS) * 100);
+                    return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><strong>${tp}</strong><span>${c} lượt (${pct}%)</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${tColors[tp]};"></div></div></div>`;
+                }).join('');
+            }
+
+            document.getElementById('btnRepXls').onclick = () => {
+                const { payments } = filterData();
+                UTT.exportExcelHTML('bao-cao-doanh-thu-UTT.xls', 'Báo cáo doanh thu UTT iPark',
+                    ['Mã BL', 'Ngày', 'Nội dung', 'Biển số', 'Loại xe', 'Hình thức', 'Số tiền (VNĐ)', 'Ca trực'],
+                    payments.map(p => [p.id, p.date, p.refType, p.plate, p.vehicleType, p.method, p.amount, p.shiftId])
+                );
+            };
+            ['rPeriod', 'rZone', 'rType'].forEach(id => document.getElementById(id).onchange = render);
+            render();
+        }
+    </script>
+</body>
+</html>

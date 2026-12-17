@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <style>
+        body { display: grid; place-items: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #14274a 0%, #1c3563 52%, #0866c6 100%); }
+        .login-wrap { width: 100%; max-width: 920px; display: grid; grid-template-columns: 1.05fr 1fr; background: var(--bg-card); border-radius: 20px; overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,0.32); }
+        .login-side { background: linear-gradient(155deg, rgba(20,39,74,0.96), rgba(8,102,198,0.88)); color: #fff; padding: 38px 34px; display: flex; flex-direction: column; justify-content: space-between; }
+        .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .login-brand img { width: 44px; height: 48px; object-fit: contain; background: #fff; border-radius: 10px; padding: 3px; }
+        .login-brand h1 { font-size: 20px; font-weight: 800; color: #fcd34d; }
+        .login-brand span { font-size: 11px; color: #cbd5e1; display: block; }
+        .login-side h2 { font-size: 25px; line-height: 1.3; margin-bottom: 12px; }
+        .login-side p { font-size: 13.5px; color: #dbeafe; line-height: 1.65; }
+        .login-feats { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #e2e8f0; }
+        .login-feats i { color: #fcd34d; width: 18px; }
+        .login-form-side { padding: 36px 32px; }
+        .login-form-side h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .login-form-side > p { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+        .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+        .demo-btn { padding: 8px 6px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-main); color: var(--text-primary); font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; }
+        .demo-btn:hover { border-color: var(--utt-orange); background: var(--bg-soft); }
+        .demo-btn i { display: block; font-size: 15px; margin-bottom: 4px; color: var(--utt-orange); }
+        @media (max-width: 760px) { .login-wrap { grid-template-columns: 1fr; } .login-side { padding: 26px; } }
+    </style>
+</head>
+<body>
+    <div class="login-wrap">
+        <div class="login-side">
+            <div>
+                <div class="login-brand">
+                    <img src="https://utt.edu.vn/uploads/file-manager/images/Logo%20UTT_logo-40x60-xanh.png" alt="Logo UTT" onerror="this.style.display='none'">
+                    <div>
+                        <h1>UTT iPARK</h1>
+                        <span>Trường Đại học Công nghệ Giao thông Vận tải</span>
+                    </div>
+                </div>
+                <h2>Đăng nhập & Phân quyền tập trung (CN-03)</h2>
+                <p>Bảo vệ an toàn dữ liệu và tách rõ quyền hạn giữa Quản trị viên, Nhân viên vận hành / Bảo vệ và Sinh viên / Giảng viên / Cán bộ.</p>
+                <div class="login-feats">
+                    <div><i class="fa-solid fa-shield-halved"></i> Chặn truy cập trái phép cả trên giao diện và URL trực tiếp</div>
+                    <div><i class="fa-solid fa-lock"></i> Tạm khóa 60 giây khi nhập sai mật khẩu 5 lần liên tiếp</div>
+                    <div><i class="fa-solid fa-user-slash"></i> Tài khoản bị khóa mất phiên làm việc ngay lập tức</div>
+                </div>
+            </div>
+            <div style="margin-top:26px;font-size:12px;color:#cbd5e1;">
+                <a href="index.html" style="color:#fcd34d;text-decoration:none;font-weight:600;"><i class="fa-solid fa-arrow-left"></i> Quay lại trang giới thiệu</a>
+                &nbsp;·&nbsp;
+                <a href="support.html" style="color:#e2e8f0;text-decoration:none;">Hướng dẫn sử dụng</a>
+            </div>
+        </div>
+
+        <div class="login-form-side">
+            <h2>Đăng nhập tài khoản</h2>
+            <p>Sử dụng Email, Mã sinh viên hoặc Mã cán bộ UTT.</p>
+
+            <div id="loginMsg"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="identifier">Email / Mã SV / Mã cán bộ</label>
+                    <input type="text" id="identifier" class="form-control" placeholder="VD: admin@utt.edu.vn hoặc 76DCHT2201" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" class="form-control" placeholder="Nhập mật khẩu" required>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:12.5px;">
+                    <span style="color:var(--text-secondary);">Hỗ trợ tài khoản UTT</span>
+                    <button type="button" id="btnForgot" style="background:none;border:none;color:var(--utt-navy);font-weight:600;cursor:pointer;text-decoration:underline;">Quên mật khẩu?</button>
+                </div>
+                <button type="submit" class="btn btn-navy" style="width:100%;" id="btnLoginSubmit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+                </button>
+            </form>
+
+            <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border-color);">
+                <div style="font-size:12px;font-weight:600;color:var(--text-secondary);text-align:center;">Đăng nhập nhanh để demo theo vai trò</div>
+                <div class="demo-grid">
+                    <button type="button" class="demo-btn" data-id="admin@utt.edu.vn" data-pw="admin123"><i class="fa-solid fa-user-shield"></i>Admin</button>
+                    <button type="button" class="demo-btn" data-id="baove@utt.edu.vn" data-pw="baove123"><i class="fa-solid fa-user-tie"></i>Bảo vệ</button>
+                    <button type="button" class="demo-btn" data-id="76DCHT2201" data-pw="123456"><i class="fa-solid fa-user-graduate"></i>Sinh viên</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="forgotModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Khôi phục mật khẩu</h3>
+                <button class="modal-close" type="button" id="fgClose">&times;</button>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">Nhập email hoặc mã SV / mã cán bộ để gửi yêu cầu khôi phục. Ở bản demo, quản trị viên có thể cấp lại mật khẩu trực tiếp tại <strong>Cài đặt → Tài khoản</strong>.</p>
+            <div class="form-group">
+                <label>Email / Mã SV / Mã cán bộ</label>
+                <input type="text" id="fgInput" class="form-control" placeholder="VD: thang.kd@utt.edu.vn">
+            </div>
+            <div id="fgMsg"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" id="fgCancel">Đóng</button>
+                <button type="button" class="btn btn-navy" id="fgSend">Gửi yêu cầu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app-core.js"></script>
+    <script>
+        UTT.applyThemeFromStorage();
+        const params = new URLSearchParams(location.search);
+        const nextUrl = params.get('next');
+
+        const existing = UTT.getSession();
+        if (existing && !nextUrl) {
+            location.replace(existing.role === 'USER' ? 'portal.html' : 'dashboard.html');
+        }
+
+        function updateLockoutUI() {
+            const st = UTT.getLockoutState();
+            const btn = document.getElementById('btnLoginSubmit');
+            const msg = document.getElementById('loginMsg');
+            const rem = st.lockedUntil ? Math.ceil((st.lockedUntil - Date.now()) / 1000) : 0;
+            if (rem > 0) {
+                btn.disabled = true;
+                msg.innerHTML = `<div class="alert-box err"><i class="fa-solid fa-lock"></i><span>Đăng nhập đang tạm khóa do sai mật khẩu nhiều lần. Thử lại sau <strong>${rem}s</strong>.</span></div>`;
+            } else {
+                btn.disabled = false;
+            }
+        }
+        setInterval(updateLockoutUI, 1000);
+        updateLockoutUI();
+
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('identifier').value;
+            const pw = document.getElementById('password').value;
+            const res = UTT.attemptLogin(id, pw);
+            if (!res.ok) {
+                document.getElementById('loginMsg').innerHTML = `<div class="alert-box err"><i class="fa-solid fa-circle-xmark"></i><span>${UTT.esc(res.error)}</span></div>`;
+                updateLockoutUI();
+                return;
+            }
+            if (nextUrl && !nextUrl.includes('login.html')) {
+                location.href = decodeURIComponent(nextUrl);
+            } else {
+                location.href = res.user.role === 'USER' ? 'portal.html' : 'dashboard.html';
+            }
+        });
+
+        document.querySelectorAll('.demo-btn').forEach(b => {
+            b.onclick = () => {
+                document.getElementById('identifier').value = b.dataset.id;
+                document.getElementById('password').value = b.dataset.pw;
+                document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
+            };
+        });
+
+        const fgModal = document.getElementById('forgotModal');
+        document.getElementById('btnForgot').onclick = () => { document.getElementById('fgMsg').innerHTML = ''; fgModal.classList.add('open'); };
+        document.getElementById('fgClose').onclick = () => fgModal.classList.remove('open');
+        document.getElementById('fgCancel').onclick = () => fgModal.classList.remove('open');
+        document.getElementById('fgSend').onclick = () => {
+            const q = document.getElementById('fgInput').value.trim().toLowerCase();
+            if (!q) return;
+            const db = UTT.loadDB();
+            const acc = db.accounts.find(a => a.email.toLowerCase() === q || a.code.toLowerCase() === q);
+            if (acc) {
+                UTT.logAudit('Yêu cầu khôi phục mật khẩu', acc.code, 'Người dùng gửi yêu cầu qua email', acc.name);
+                document.getElementById('fgMsg').innerHTML = `<div class="alert-box ok"><i class="fa-solid fa-circle-check"></i><span>Đã mô phỏng gửi hướng dẫn đặt lại mật khẩu tới <strong>${UTT.esc(acc.email)}</strong>.</span></div>`;
+            } else {
+                document.getElementById('fgMsg').innerHTML = `<div class="alert-box warn">Không tìm thấy tài khoản khớp với thông tin đã nhập.</div>`;
+            }
+        };
+    </script>
+</body>
+</html>

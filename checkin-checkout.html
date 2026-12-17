@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý xe vào / ra - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Quản lý xe vào / ra (RFID & Biển số)</h1>
+        <p>CN-04 · Kiểm tra danh sách đen, vé tháng, trùng thẻ, gợi ý ô đỗ và đối chiếu ảnh vào–ra.</p>
+    </div>
+    <a href="dashboard.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Tổng quan</a>
+</div>
+
+<div class="grid-2" id="quickSlotBar"></div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="laneIn"><i class="fa-solid fa-right-to-bracket"></i> Làn vào</button>
+    <button class="tab-btn" data-tab="laneOut"><i class="fa-solid fa-right-from-bracket"></i> Làn ra & Đối chiếu</button>
+    <button class="tab-btn" data-tab="cardList"><i class="fa-solid fa-id-card"></i> Danh sách thẻ RFID</button>
+</div>
+
+<!-- Làn vào -->
+<section class="tab-panel active" id="laneIn">
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-right-to-bracket"></i> Tiếp nhận xe vào bãi</h3>
+            <span class="panel-sub">Tự kiểm tra: Danh sách đen · Trùng thẻ đang gửi · Vé tháng còn hạn</span>
+        </div>
+        <div class="grid-2">
+            <div>
+                <div class="form-group">
+                    <label>Mã thẻ RFID (quét từ đầu đọc hoặc nhập/mô phỏng)</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" id="inRfid" class="form-control" placeholder="VD: 04:A3:7F:2B:91" style="font-weight:700;letter-spacing:0.6px;">
+                        <button type="button" class="btn btn-navy" id="btnScanIn"><i class="fa-solid fa-tower-broadcast"></i> Quét</button>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Loại phương tiện</label>
+                        <select id="inType" class="form-control">
+                            <option>Xe máy</option>
+                            <option>Ô tô</option>
+                            <option>Xe đạp điện</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Biển số nhận diện (OCR)</label>
+                        <input type="text" id="inPlate" class="form-control" placeholder="VD: 29H1-123.45" style="font-weight:700;text-transform:uppercase;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú sửa tay biển số (bắt buộc nếu sửa khác OCR)</label>
+                    <input type="text" id="inOcrNote" class="form-control" placeholder="VD: Ảnh mờ do mưa, đối chiếu mắt thường...">
+                </div>
+                <div class="form-group">
+                    <label>Khu / ô đỗ gợi ý</label>
+                    <select id="inSlot" class="form-control"></select>
+                </div>
+                <div id="inChecks"></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-outline" id="btnCheckIn"><i class="fa-solid fa-shield-halved"></i> Kiểm tra 3 điều kiện</button>
+                    <button type="button" class="btn btn-primary" id="btnConfirmIn"><i class="fa-solid fa-check"></i> Xác nhận xe vào</button>
+                    <button type="button" class="btn btn-outline" id="btnResetIn"><i class="fa-solid fa-rotate-right"></i> Làm mới</button>
+                </div>
+            </div>
+            <div>
+                <div class="cam-box">
+                    <img id="inCamPreview" class="cam-preview" alt="Ảnh biển số làn vào">
+                    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-navy btn-sm" id="btnSimOcrIn"><i class="fa-solid fa-camera"></i> Chụp & OCR mô phỏng</button>
+                        <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+                            <i class="fa-solid fa-upload"></i> Tải ảnh lên
+                            <input type="file" id="inFileUpload" accept="image/*" style="display:none;">
+                        </label>
+                    </div>
+                    <small style="display:block;color:var(--text-secondary);margin-top:8px;" id="inOcrMeta">Chưa chụp ảnh biển số làn vào.</small>
+                </div>
+                <div class="alert-box info" style="margin-top:12px;">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <div><strong>Gợi ý kiểm thử nhanh:</strong><br>
+                    • Thẻ đen (Blacklist): <code>04:DE:AD:00:01</code><br>
+                    • Thẻ đang ở trong bãi: <code>04:A3:7F:2B:91</code><br>
+                    • Thẻ mới vãng lai: bấm nút <strong>Quét</strong> để sinh UID mới.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Làn ra -->
+<section class="tab-panel" id="laneOut">
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-right-from-bracket"></i> Kiểm soát xe ra & So khớp ảnh</h3>
+            <span class="panel-sub">Chặn xác nhận nếu biển số lệch hoặc chưa thanh toán lượt có phí</span>
+        </div>
+        <div class="form-grid-3" style="margin-bottom:14px;">
+            <div class="form-group">
+                <label>Chọn xe đang gửi / Quét thẻ RFID</label>
+                <div style="display:flex;gap:8px;">
+                    <input type="text" id="outRfid" class="form-control" placeholder="Mã thẻ RFID">
+                    <button type="button" class="btn btn-navy" id="btnLoadOut"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Chọn nhanh từ xe đang gửi</label>
+                <select id="outQuickPick" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label>Biển số lúc ra (OCR / nhập tay)</label>
+                <input type="text" id="outPlate" class="form-control" placeholder="Tự điền khi quét hoặc nhập để test lệch" style="font-weight:700;text-transform:uppercase;">
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div class="cam-box">
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--text-secondary);">Ảnh lúc VÀO</div>
+                <img id="outImgIn" class="cam-preview" alt="Ảnh lúc vào">
+                <div id="outInMeta" style="font-size:12.5px;color:var(--text-secondary);">Chưa chọn lượt xe.</div>
+            </div>
+            <div class="cam-box">
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--text-secondary);">Ảnh lúc RA</div>
+                <img id="outImgOut" class="cam-preview" alt="Ảnh lúc ra">
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-navy btn-sm" id="btnSimOut"><i class="fa-solid fa-camera"></i> Chụp ảnh ra</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnSimMismatch"><i class="fa-solid fa-bug"></i> Giả lập lệch biển</button>
+                    <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+                        <i class="fa-solid fa-upload"></i> Tải ảnh
+                        <input type="file" id="outFileUpload" accept="image/*" style="display:none;">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="outSummary"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-outline" id="btnVerifyOut"><i class="fa-solid fa-code-compare"></i> Đối chiếu & Tính phí</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmOut" disabled><i class="fa-solid fa-check-double"></i> Thanh toán & Cho xe ra</button>
+            <a href="incidents.html" class="btn btn-danger" id="btnEscalateIncident" style="display:none;"><i class="fa-solid fa-triangle-exclamation"></i> Chuyển sang xử lý sự cố (CN-10)</a>
+        </div>
+    </div>
+</section>
+
+<!-- Danh sách thẻ RFID (giữ & nâng cấp từ form cũ) -->
+<section class="tab-panel" id="cardList">
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fa-solid fa-table-list"></i> Danh sách thẻ RFID đang liên kết</h3>
+            <span class="panel-sub">Đồng bộ với Phương tiện (CN-09) & Vé tháng (CN-08)</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Mã thẻ (UID)</th><th>Chủ xe</th><th>Biển số</th><th>Loại xe</th><th>Vé tháng</th><th>Trạng thái thẻ</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody id="rfidListBody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Modal thanh toán nhanh khi xe ra (CN-07 tích hợp) -->
+<div class="modal-backdrop" id="payOutModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3><i class="fa-solid fa-cash-register" style="color:var(--utt-orange);"></i> Thanh toán phí gửi xe</h3>
+            <button class="modal-close" type="button" id="payOutClose">&times;</button>
+        </div>
+        <div id="payOutDetails"></div>
+        <div class="form-group" style="margin-top:12px;">
+            <label>Hình thức thanh toán</label>
+            <select id="payOutMethod" class="form-control">
+                <option value="Tiền mặt">Tiền mặt</option>
+                <option value="Chuyển khoản QR">Chuyển khoản (QR động)</option>
+            </select>
+        </div>
+        <div id="cashBox">
+            <div class="form-group">
+                <label>Tiền khách đưa (VNĐ)</label>
+                <input type="number" id="payCashGiven" class="form-control" min="0" step="1000">
+            </div>
+            <div class="alert-box info" id="payChangeBox">Tiền thối lại: <strong>0đ</strong></div>
+        </div>
+        <div id="qrBox" style="display:none;text-align:center;padding:12px;background:var(--bg-main);border-radius:12px;">
+            <div id="qrSvgWrap"></div>
+            <div style="font-size:12.5px;margin-top:8px;color:var(--text-secondary);" id="qrText"></div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-outline" id="payOutCancel">Hủy</button>
+            <button type="button" class="btn btn-success" id="payOutConfirm"><i class="fa-solid fa-circle-check"></i> Xác nhận Đã thanh toán & Mở rào</button>
+        </div>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'checkin', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            let db = ctx.db;
+            const user = ctx.user;
+            let ocrOriginPlate = '';
+            let inPhotoData = '';
+            let outPhotoData = '';
+            let currentOutSession = null;
+            let currentOutFee = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.tab).classList.add('active');
+                    refreshAll();
+                };
+            });
+
+            function calcTurnFee(vehicleType, inTimeStr, outTimeStr) {
+                const s = UTT.loadDB().settings;
+                const dIn = String(inTimeStr || '').slice(0, 10);
+                const dOut = String(outTimeStr || '').slice(0, 10);
+                const hourOut = Number(String(outTimeStr || '12:00').slice(11, 13));
+                if (dIn !== dOut) return { fee: s.overnightPrice[vehicleType] || 10000, label: 'Qua đêm' };
+                if (hourOut >= 18 || hourOut < 6) return { fee: s.nightPrice[vehicleType] || 5000, label: 'Khung đêm' };
+                return { fee: s.dayPrice[vehicleType] || 3000, label: 'Ban ngày' };
+            }
+
+            function findValidTicket(plate, rfid) {
+                const np = UTT.normPlate(plate);
+                return db.tickets.find(t =>
+                    ((rfid && t.rfid === rfid) || (np && UTT.normPlate(t.plate) === np)) &&
+                    (t.status === 'Còn hạn' || t.status === 'Sắp hết hạn') &&
+                    UTT.daysFromToday(t.endDate) >= 0
+                );
+            }
+
+            function refreshQuickBar() {
+                document.getElementById('quickSlotBar').innerHTML = db.settings.zones.map(z => {
+                    const free = db.slots.filter(s => s.zone === z.id && s.status === 'free').length;
+                    const tot = db.slots.filter(s => s.zone === z.id && s.status !== 'maintenance').length;
+                    return `<div class="kpi-card" style="flex-direction:row;justify-content:space-between;align-items:center;">
+                        <div><div style="font-size:12.5px;color:var(--text-secondary);">${UTT.esc(z.name)}</div><div class="kpi-val" style="font-size:20px;">${free} / ${tot} <span style="font-size:13px;font-weight:500;color:var(--c-success);">ô trống</span></div></div>
+                        <a href="map.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-map"></i> Sơ đồ</a>
+                    </div>`;
+                }).join('');
+            }
+
+            function fillSlotOptions() {
+                const type = document.getElementById('inType').value;
+                const freeSlots = db.slots.filter(s => s.status === 'free' && s.type === type)
+                    .sort((a, b) => (b.nearGate ? 1 : 0) - (a.nearGate ? 1 : 0) || a.id.localeCompare(b.id));
+                const sel = document.getElementById('inSlot');
+                if (!freeSlots.length) {
+                    sel.innerHTML = '<option value="">HẾT CHỖ TRỐNG CHO LOẠI XE NÀY</option>';
+                } else {
+                    sel.innerHTML = freeSlots.map((s, idx) => `<option value="${s.id}">Khu ${s.zone} · Ô ${s.id}${s.nearGate ? ' (Gần cổng)' : ''}${idx === 0 ? ' ★ Gợi ý' : ''}</option>`).join('');
+                }
+            }
+
+            function refreshOutQuickPick() {
+                const active = db.sessions.filter(s => s.status === 'Đang gửi');
+                document.getElementById('outQuickPick').innerHTML = '<option value="">-- Chọn xe đang gửi (' + active.length + ') --</option>' +
+                    active.map(s => `<option value="${s.rfid}">${UTT.esc(s.plate)} · ${UTT.esc(s.rfid)} (${UTT.esc(s.slotId)})</option>`).join('');
+            }
+
+            function renderCardList() {
+                document.getElementById('rfidListBody').innerHTML = db.vehicles.map(v => {
+                    const o = db.owners.find(x => x.id === v.ownerId);
+                    const tk = findValidTicket(v.plate, v.rfid);
+                    return `<tr>
+                        <td><strong>${UTT.esc(v.rfid)}</strong></td>
+                        <td>${UTT.esc(o ? o.name : '—')}</td>
+                        <td><span class="plate-tag">${UTT.esc(v.plate)}</span></td>
+                        <td>${UTT.esc(v.type)}</td>
+                        <td>${tk ? `<span class="badge badge-success">Còn hạn (${UTT.formatDateVN(tk.endDate)})</span>` : '<span class="badge badge-neutral">Vé lượt</span>'}</td>
+                        <td>${v.cardLocked ? '<span class="badge badge-danger">Đã khóa</span>' : '<span class="badge badge-success">Hoạt động</span>'}</td>
+                        <td>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="window._pickIn('${UTT.esc(v.rfid)}')">Chọn làn vào</button>
+                            <button type="button" class="btn btn-sm ${v.cardLocked ? 'btn-success' : 'btn-danger'}" onclick="window._toggleCard('${v.id}')">${v.cardLocked ? 'Mở khóa' : 'Khóa'}</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            window._pickIn = rfid => {
+                document.querySelector('[data-tab="laneIn"]').click();
+                document.getElementById('inRfid').value = rfid;
+                const v = db.vehicles.find(x => x.rfid === rfid);
+                if (v) {
+                    document.getElementById('inPlate').value = v.plate;
+                    document.getElementById('inType').value = v.type;
+                    ocrOriginPlate = v.plate;
+                    inPhotoData = UTT.makePlateImage(v.plate, `VÀO ${UTT.nowDate()} ${UTT.nowTime()}`, '#1c3563');
+                    document.getElementById('inCamPreview').src = inPhotoData;
+                    fillSlotOptions();
+                    runInChecks();
+                }
+            };
+            window._toggleCard = vid => {
+                db = UTT.loadDB();
+                const v = db.vehicles.find(x => x.id === vid);
+                if (!v) return;
+                v.cardLocked = !v.cardLocked;
+                UTT.saveDB(db);
+                UTT.logAudit(v.cardLocked ? 'Khóa thẻ RFID' : 'Mở khóa thẻ RFID', v.rfid, `Biển số ${v.plate}: ${v.cardLocked ? 'Hoạt động → Đã khóa' : 'Đã khóa → Hoạt động'}`);
+                refreshAll();
+                UTT.toast(`Đã ${v.cardLocked ? 'khóa' : 'mở khóa'} thẻ ${v.rfid}.`, 'ok');
+            };
+
+            function runInChecks() {
+                db = UTT.loadDB();
+                const rfid = document.getElementById('inRfid').value.trim().toUpperCase();
+                const plate = document.getElementById('inPlate').value.trim().toUpperCase();
+                const np = UTT.normPlate(plate);
+                const msgs = [];
+                let blocked = false;
+
+                const bl = db.blacklist.find(b => b.active && ((rfid && b.rfid === rfid) || (np && UTT.normPlate(b.plate) === np)));
+                if (bl) { blocked = true; msgs.push(`<div class="alert-box err"><i class="fa-solid fa-ban"></i><span><strong>CHẶN (Blacklist):</strong> ${UTT.esc(bl.reason)}</span></div>`); }
+
+                const veh = db.vehicles.find(v => v.rfid === rfid);
+                if (veh && veh.cardLocked) { blocked = true; msgs.push(`<div class="alert-box err"><i class="fa-solid fa-lock"></i><span>Thẻ <strong>${UTT.esc(rfid)}</strong> đang bị KHÓA / báo mất.</span></div>`); }
+
+                const activeSess = rfid ? db.sessions.find(s => s.rfid === rfid && s.status === 'Đang gửi') : null;
+                if (activeSess) { blocked = true; msgs.push(`<div class="alert-box err"><i class="fa-solid fa-copy"></i><span>Thẻ <strong>${UTT.esc(rfid)}</strong> đang gắn với lượt xe chưa ra (${UTT.esc(activeSess.plate)} ở ô ${UTT.esc(activeSess.slotId)}).</span></div>`); }
+
+                const tk = findValidTicket(plate, rfid);
+                if (!blocked) {
+                    if (tk) msgs.push(`<div class="alert-box ok"><i class="fa-solid fa-ticket"></i><span>Hợp lệ · Có <strong>Vé tháng ${UTT.esc(tk.pkg)}</strong> còn hạn đến ${UTT.formatDateVN(tk.endDate)} (ra bãi 0đ).</span></div>`);
+                    else {
+                        const anyTk = db.tickets.find(t => ((rfid && t.rfid === rfid) || (np && UTT.normPlate(t.plate) === np)));
+                        if (anyTk && anyTk.status === 'Hết hạn') msgs.push(`<div class="alert-box warn"><i class="fa-solid fa-clock"></i><span>Vé tháng đã <strong>HẾT HẠN</strong> (${UTT.formatDateVN(anyTk.endDate)}). Sẽ thu phí như vé lượt.</span></div>`);
+                        else if (anyTk && anyTk.status === 'Tạm khóa') msgs.push(`<div class="alert-box warn"><i class="fa-solid fa-lock"></i><span>Vé tháng đang <strong>TẠM KHÓA</strong>. Không miễn phí tự động.</span></div>`);
+                        else msgs.push(`<div class="alert-box info"><i class="fa-solid fa-circle-info"></i><span>Không thuộc Danh sách đen · Thẻ trống · Tính theo <strong>Vé lượt</strong>.</span></div>`);
+                    }
+                }
+                document.getElementById('inChecks').innerHTML = msgs.join('');
+                return { blocked, tk };
+            }
+
+            document.getElementById('inType').onchange = fillSlotOptions;
+            document.getElementById('btnCheckIn').onclick = runInChecks;
+
+            document.getElementById('btnScanIn').onclick = () => {
+                const hex = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0');
+                const uid = ['04', hex(), hex(), hex(), hex()].join(':');
+                document.getElementById('inRfid').value = uid;
+                runInChecks();
+                UTT.toast('Đã đọc mã thẻ mô phỏng: ' + uid, 'info');
+            };
+
+            document.getElementById('btnSimOcrIn').onclick = () => {
+                let plate = document.getElementById('inPlate').value.trim().toUpperCase();
+                if (!plate) {
+                    const rnd = Math.floor(100 + Math.random() * 899) + '.' + Math.floor(10 + Math.random() * 89);
+                    plate = (document.getElementById('inType').value === 'Ô tô' ? '30K-' : '29H1-') + rnd;
+                    document.getElementById('inPlate').value = plate;
+                }
+                ocrOriginPlate = plate;
+                inPhotoData = UTT.makePlateImage(plate, `VÀO ${UTT.nowDate()} ${UTT.nowTime()}`, '#1c3563');
+                document.getElementById('inCamPreview').src = inPhotoData;
+                document.getElementById('inOcrMeta').textContent = `OCR nhận diện: ${plate} · lúc ${UTT.nowTime()}`;
+                runInChecks();
+            };
+
+            document.getElementById('inFileUpload').onchange = e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader();
+                r.onload = ev => { inPhotoData = ev.target.result; document.getElementById('inCamPreview').src = inPhotoData; document.getElementById('inOcrMeta').textContent = 'Đã tải ảnh: ' + f.name; };
+                r.readAsDataURL(f);
+            };
+
+            document.getElementById('btnConfirmIn').onclick = () => {
+                const rfid = document.getElementById('inRfid').value.trim().toUpperCase();
+                const plate = document.getElementById('inPlate').value.trim().toUpperCase();
+                const type = document.getElementById('inType').value;
+                const slotId = document.getElementById('inSlot').value;
+                const ocrNote = document.getElementById('inOcrNote').value.trim();
+                if (!rfid || !plate) return UTT.toast('Cần nhập/quét mã thẻ RFID và biển số xe.', 'err');
+                if (!slotId) return UTT.toast('Hiện đã hết ô đỗ trống cho loại xe này.', 'err');
+                if (ocrOriginPlate && UTT.normPlate(ocrOriginPlate) !== UTT.normPlate(plate) && !ocrNote) {
+                    return UTT.toast('Bạn đã sửa tay biển số khác OCR, vui lòng nhập lý do.', 'warn');
+                }
+                const { blocked, tk } = runInChecks();
+                if (blocked) return UTT.toast('Xe bị chặn theo kiểm tra an ninh. Không thể cho vào.', 'err');
+
+                db = UTT.loadDB();
+                const veh = db.vehicles.find(v => v.rfid === rfid || UTT.normPlate(v.plate) === UTT.normPlate(plate));
+                const owner = veh ? db.owners.find(o => o.id === veh.ownerId) : null;
+                const slot = db.slots.find(s => s.id === slotId);
+                if (!slot || slot.status !== 'free') return UTT.toast('Ô đỗ vừa được sử dụng, hãy chọn ô khác.', 'err');
+
+                const sid = 'LS-' + Math.floor(1000 + Math.random() * 9000);
+                const imgIn = inPhotoData || UTT.makePlateImage(plate, `VÀO ${UTT.nowDate()} ${UTT.nowTime()}`, '#1c3563');
+                db.sessions.unshift({
+                    id: sid, plate, rfid, ownerId: owner ? owner.id : null, ownerName: owner ? owner.name : 'Khách vãng lai',
+                    vehicleType: type, zone: slot.zone, slotId: slot.id,
+                    inTime: `${UTT.nowDate()} ${UTT.nowTime()}`, outTime: '', durationMin: 0,
+                    ticketType: tk ? 'Vé tháng' : 'Vé lượt', fee: 0, staffName: user.name,
+                    status: 'Đang gửi', shiftId: 'CA-1', ocrNote, imgIn, imgOut: ''
+                });
+                slot.status = 'occupied';
+                slot.sessionId = sid;
+                UTT.saveDB(db);
+                UTT.toast(`Cho xe ${plate} vào ô ${slot.id} thành công!`, 'ok');
+                document.getElementById('inRfid').value = '';
+                document.getElementById('inPlate').value = '';
+                document.getElementById('inOcrNote').value = '';
+                document.getElementById('inChecks').innerHTML = '';
+                ocrOriginPlate = ''; inPhotoData = '';
+                document.getElementById('inCamPreview').removeAttribute('src');
+                refreshAll();
+            };
+
+            document.getElementById('btnResetIn').onclick = () => {
+                document.getElementById('inRfid').value = '';
+                document.getElementById('inPlate').value = '';
+                document.getElementById('inOcrNote').value = '';
+                document.getElementById('inChecks').innerHTML = '';
+                ocrOriginPlate = ''; inPhotoData = '';
+                document.getElementById('inCamPreview').removeAttribute('src');
+            };
+
+            // Làn ra
+            function loadSessionOut(rfid) {
+                db = UTT.loadDB();
+                const s = db.sessions.find(x => x.rfid === String(rfid || '').trim().toUpperCase() && x.status === 'Đang gửi');
+                currentOutSession = s || null;
+                document.getElementById('btnConfirmOut').disabled = true;
+                document.getElementById('btnEscalateIncident').style.display = 'none';
+                document.getElementById('outSummary').innerHTML = '';
+                if (!s) {
+                    document.getElementById('outImgIn').removeAttribute('src');
+                    document.getElementById('outImgOut').removeAttribute('src');
+                    document.getElementById('outInMeta').textContent = 'Không tìm thấy lượt xe đang gửi khớp mã thẻ này.';
+                    return UTT.toast('Không tìm thấy lượt xe đang gửi với thẻ này.', 'warn');
+                }
+                document.getElementById('outRfid').value = s.rfid;
+                document.getElementById('outPlate').value = s.plate;
+                document.getElementById('outImgIn').src = s.imgIn || UTT.makePlateImage(s.plate, `VÀO ${s.inTime}`, '#1c3563');
+                document.getElementById('outInMeta').textContent = `Biển: ${s.plate} · Ô ${s.slotId} · Vào: ${s.inTime} · ${s.ticketType}`;
+                outPhotoData = UTT.makePlateImage(s.plate, `RA ${UTT.nowDate()} ${UTT.nowTime()}`, '#14532d');
+                document.getElementById('outImgOut').src = outPhotoData;
+                verifyOut();
+            }
+
+            document.getElementById('btnLoadOut').onclick = () => loadSessionOut(document.getElementById('outRfid').value);
+            document.getElementById('outQuickPick').onchange = e => { if (e.target.value) loadSessionOut(e.target.value); };
+
+            document.getElementById('btnSimOut').onclick = () => {
+                if (!currentOutSession) return;
+                const p = document.getElementById('outPlate').value.trim().toUpperCase() || currentOutSession.plate;
+                outPhotoData = UTT.makePlateImage(p, `RA ${UTT.nowDate()} ${UTT.nowTime()}`, '#14532d');
+                document.getElementById('outImgOut').src = outPhotoData;
+                verifyOut();
+            };
+
+            document.getElementById('btnSimMismatch').onclick = () => {
+                if (!currentOutSession) return UTT.toast('Hãy chọn xe đang gửi trước.', 'warn');
+                const fake = '99Z9-000.00';
+                document.getElementById('outPlate').value = fake;
+                outPhotoData = UTT.makePlateImage(fake, `CẢNH BÁO LỆCH BIỂN`, '#7f1d1d');
+                document.getElementById('outImgOut').src = outPhotoData;
+                verifyOut();
+            };
+
+            document.getElementById('outFileUpload').onchange = e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader();
+                r.onload = ev => { outPhotoData = ev.target.result; document.getElementById('outImgOut').src = outPhotoData; };
+                r.readAsDataURL(f);
+            };
+
+            function verifyOut() {
+                if (!currentOutSession) return;
+                const outPlate = document.getElementById('outPlate').value.trim().toUpperCase();
+                const mismatch = UTT.normPlate(outPlate) !== UTT.normPlate(currentOutSession.plate);
+                const btnOk = document.getElementById('btnConfirmOut');
+                const btnInc = document.getElementById('btnEscalateIncident');
+                if (mismatch) {
+                    btnOk.disabled = true;
+                    btnInc.style.display = 'inline-flex';
+                    btnInc.href = `incidents.html?plate=${encodeURIComponent(currentOutSession.plate)}&rfid=${encodeURIComponent(currentOutSession.rfid)}&session=${encodeURIComponent(currentOutSession.id)}`;
+                    document.getElementById('outSummary').innerHTML = `<div class="alert-box err"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>CẢNH BÁO ĐỎ — BIỂN SỐ KHÔNG KHỚP!</strong> Lúc vào: <strong>${UTT.esc(currentOutSession.plate)}</strong> ≠ Lúc ra: <strong>${UTT.esc(outPlate)}</strong>. Đã chặn mở rào tự động, vui lòng chuyển sang xử lý sự cố (CN-10).</div></div>`;
+                    return;
+                }
+                btnInc.style.display = 'none';
+                const tk = findValidTicket(currentOutSession.plate, currentOutSession.rfid);
+                const outTimeNow = `${UTT.nowDate()} ${UTT.nowTime()}`;
+                if (tk) {
+                    currentOutFee = 0;
+                    document.getElementById('outSummary').innerHTML = `<div class="alert-box ok"><i class="fa-solid fa-circle-check"></i><div><strong>Biển số khớp!</strong> Xe có <strong>vé tháng còn hạn</strong> (${UTT.formatDateVN(tk.endDate)}) → Phí gửi xe: <strong>0đ</strong>.</div></div>`;
+                    btnOk.innerHTML = '<i class="fa-solid fa-door-open"></i> Xác nhận cho xe ra (0đ)';
+                } else {
+                    const feeObj = calcTurnFee(currentOutSession.vehicleType, currentOutSession.inTime, outTimeNow);
+                    currentOutFee = feeObj.fee;
+                    document.getElementById('outSummary').innerHTML = `<div class="alert-box warn"><i class="fa-solid fa-coins"></i><div><strong>Biển số khớp!</strong> Áp dụng bảng giá vé lượt (<strong>${UTT.esc(feeObj.label)}</strong>) → Số tiền phải thu: <strong>${UTT.money(currentOutFee)}</strong>.</div></div>`;
+                    btnOk.innerHTML = `<i class="fa-solid fa-cash-register"></i> Thanh toán ${UTT.money(currentOutFee)} & Mở rào`;
+                }
+                btnOk.disabled = false;
+            }
+            document.getElementById('btnVerifyOut').onclick = verifyOut;
+
+            function finalizeCheckout(method, cashGiven) {
+                db = UTT.loadDB();
+                const s = db.sessions.find(x => x.id === currentOutSession.id);
+                if (!s) return;
+                const outTimeNow = `${UTT.nowDate()} ${UTT.nowTime()}`;
+                const dIn = new Date(s.inTime.replace(' ', 'T'));
+                const dOut = new Date();
+                s.outTime = outTimeNow;
+                s.durationMin = Math.max(1, Math.round((dOut - dIn) / 60000));
+                s.fee = currentOutFee;
+                s.imgOut = outPhotoData || UTT.makePlateImage(s.plate, `RA ${outTimeNow}`, '#14532d');
+                s.status = 'Đã ra';
+                const slot = db.slots.find(sl => sl.id === s.slotId);
+                if (slot) { slot.status = 'free'; slot.sessionId = null; }
+
+                if (currentOutFee > 0) {
+                    const receiptId = 'BL-' + UTT.nowDate().replace(/-/g, '') + '-' + String(db.payments.length + 1).padStart(3, '0');
+                    const change = method === 'Tiền mặt' ? Math.max(0, cashGiven - currentOutFee) : 0;
+                    db.payments.unshift({
+                        id: receiptId, date: outTimeNow, refType: 'Vé lượt', refId: s.id, ownerId: s.ownerId,
+                        plate: s.plate, vehicleType: s.vehicleType, zone: s.zone,
+                        timeRange: `${s.inTime.slice(11, 16)} → ${outTimeNow.slice(11, 16)}`,
+                        unitPrice: currentOutFee, amount: currentOutFee, method,
+                        cashGiven: method === 'Tiền mặt' ? cashGiven : 0, change,
+                        status: 'Đã thanh toán', staffName: user.name, shiftId: 'CA-1'
+                    });
+                    const sh = db.shifts.find(x => x.status === 'Đang mở');
+                    if (sh) {
+                        if (method === 'Tiền mặt') sh.expectedCash += currentOutFee;
+                        else sh.expectedQR += currentOutFee;
+                    }
+                    UTT.toast(`Đã thu ${UTT.money(currentOutFee)} (${receiptId}) và cho xe ${s.plate} ra bãi!`, 'ok');
+                } else {
+                    UTT.toast(`Đã cho xe vé tháng ${s.plate} ra bãi (0đ).`, 'ok');
+                }
+                UTT.saveDB(db);
+                currentOutSession = null;
+                document.getElementById('btnConfirmOut').disabled = true;
+                document.getElementById('payOutModal').classList.remove('open');
+                document.getElementById('outSummary').innerHTML = '';
+                document.getElementById('outRfid').value = '';
+                document.getElementById('outPlate').value = '';
+                document.getElementById('outImgIn').removeAttribute('src');
+                document.getElementById('outImgOut').removeAttribute('src');
+                refreshAll();
+            }
+
+            const payModal = document.getElementById('payOutModal');
+            document.getElementById('btnConfirmOut').onclick = () => {
+                if (!currentOutSession) return;
+                if (currentOutFee <= 0) { finalizeCheckout('Miễn phí vé tháng', 0); return; }
+                document.getElementById('payOutDetails').innerHTML = `
+                    <div class="receipt-row"><span>Biển số</span><strong>${UTT.esc(currentOutSession.plate)}</strong></div>
+                    <div class="receipt-row"><span>Giờ vào</span><strong>${UTT.esc(currentOutSession.inTime)}</strong></div>
+                    <div class="receipt-row"><span>Số tiền cần thu</span><strong class="receipt-total">${UTT.money(currentOutFee)}</strong></div>
+                `;
+                document.getElementById('payCashGiven').value = currentOutFee;
+                document.getElementById('payChangeBox').innerHTML = 'Tiền thối lại: <strong>0đ</strong>';
+                document.getElementById('payOutMethod').value = 'Tiền mặt';
+                document.getElementById('cashBox').style.display = 'block';
+                document.getElementById('qrBox').style.display = 'none';
+                payModal.classList.add('open');
+            };
+            document.getElementById('payOutMethod').onchange = e => {
+                const isQR = e.target.value !== 'Tiền mặt';
+                document.getElementById('cashBox').style.display = isQR ? 'none' : 'block';
+                document.getElementById('qrBox').style.display = isQR ? 'block' : 'none';
+                if (isQR && currentOutSession) {
+                    const txt = `UTT IPARK ${currentOutSession.id} ${currentOutSession.plate} ${currentOutFee}VND`;
+                    document.getElementById('qrSvgWrap').innerHTML = UTT.makeOfflineQRSVG(txt);
+                    document.getElementById('qrText').textContent = `Nội dung CK: ${txt} · Số tiền: ${UTT.money(currentOutFee)}`;
+                }
+            };
+            document.getElementById('payCashGiven').oninput = e => {
+                const given = Number(e.target.value || 0);
+                const diff = given - currentOutFee;
+                document.getElementById('payChangeBox').innerHTML = diff >= 0
+                    ? `Tiền thối lại: <strong>${UTT.money(diff)}</strong>`
+                    : `<span style="color:var(--c-danger);">Còn thiếu: <strong>${UTT.money(-diff)}</strong></span>`;
+            };
+            document.getElementById('payOutConfirm').onclick = () => {
+                const m = document.getElementById('payOutMethod').value;
+                const given = Number(document.getElementById('payCashGiven').value || 0);
+                if (m === 'Tiền mặt' && given < currentOutFee) return UTT.toast('Số tiền khách đưa chưa đủ.', 'err');
+                finalizeCheckout(m, given);
+            };
+            document.getElementById('payOutClose').onclick = () => payModal.classList.remove('open');
+            document.getElementById('payOutCancel').onclick = () => payModal.classList.remove('open');
+
+            function refreshAll() { db = UTT.loadDB(); refreshQuickBar(); fillSlotOptions(); refreshOutQuickPick(); renderCardList(); }
+            refreshAll();
+        }
+    </script>
+</body>
+</html>

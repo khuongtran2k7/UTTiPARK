@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử gửi xe & Nhật ký - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Lịch sử gửi xe & Nhật ký ra vào</h1>
+        <p>CN-06 · Dữ liệu gốc phục vụ đối soát (chỉ đọc, không xóa/sửa trực tiếp thời gian và số tiền đã chốt).</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" id="btnExpCsv"><i class="fa-solid fa-file-csv"></i> Xuất CSV</button>
+        <button type="button" class="btn btn-navy" id="btnExpXls"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="filter-bar">
+        <input type="date" id="hFrom" class="form-control" title="Từ ngày">
+        <input type="date" id="hTo" class="form-control" title="Đến ngày">
+        <input type="text" id="hQuery" class="form-control" placeholder="Biển số / mã RFID / mã lượt">
+        <select id="hZone" class="form-control"><option value="">Mọi khu</option><option value="A">Khu A</option><option value="B">Khu B</option></select>
+        <select id="hType" class="form-control"><option value="">Mọi loại xe</option><option>Xe máy</option><option>Ô tô</option><option>Xe đạp điện</option></select>
+        <select id="hTicket" class="form-control"><option value="">Mọi loại vé</option><option>Vé lượt</option><option>Vé tháng</option></select>
+        <select id="hStatus" class="form-control"><option value="">Mọi trạng thái</option><option>Đang gửi</option><option>Đã ra</option><option>Đang xử lý sự cố</option></select>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr><th>Mã lượt</th><th>Biển số</th><th>RFID</th><th>Chủ xe</th><th>Loại xe</th><th>Khu / Ô</th><th>Giờ vào</th><th>Giờ ra</th><th>Tổng TG</th><th>Loại vé</th><th>Phí</th><th>Nhân viên</th><th>Trạng thái</th><th>Ảnh</th></tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="imgModal">
+    <div class="modal-box wide">
+        <div class="modal-head"><h3 id="imgModalTitle">Chi tiết cặp ảnh vào / ra</h3><button class="modal-close" type="button" id="imgModalClose">&times;</button></div>
+        <div class="grid-2" id="imgModalBody"></div>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'history', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            function getFiltered() {
+                const db = UTT.loadDB();
+                const from = document.getElementById('hFrom').value;
+                const to = document.getElementById('hTo').value;
+                const q = document.getElementById('hQuery').value.trim().toLowerCase();
+                const z = document.getElementById('hZone').value;
+                const t = document.getElementById('hType').value;
+                const tk = document.getElementById('hTicket').value;
+                const st = document.getElementById('hStatus').value;
+                return db.sessions.filter(s => {
+                    const d = String(s.inTime).slice(0, 10);
+                    if (from && d < from) return false;
+                    if (to && d > to) return false;
+                    if (z && s.zone !== z) return false;
+                    if (t && s.vehicleType !== t) return false;
+                    if (tk && s.ticketType !== tk) return false;
+                    if (st && s.status !== st) return false;
+                    if (q && !`${s.id} ${s.plate} ${s.rfid} ${s.ownerName}`.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+            }
+
+            function render() {
+                const rows = getFiltered();
+                document.getElementById('histBody').innerHTML = rows.length ? rows.map(s => {
+                    const badge = s.status === 'Đã ra' ? 'badge-success' : s.status === 'Đang gửi' ? 'badge-info' : 'badge-danger';
+                    const dur = s.durationMin ? `${Math.floor(s.durationMin / 60)}g ${s.durationMin % 60}p` : '—';
+                    return `<tr>
+                        <td><strong>${UTT.esc(s.id)}</strong></td>
+                        <td><span class="plate-tag">${UTT.esc(s.plate)}</span></td>
+                        <td>${UTT.esc(s.rfid)}</td>
+                        <td>${UTT.esc(s.ownerName)}</td>
+                        <td>${UTT.esc(s.vehicleType)}</td>
+                        <td>${UTT.esc(s.slotId)}</td>
+                        <td>${UTT.esc(s.inTime)}</td>
+                        <td>${UTT.esc(s.outTime || '—')}</td>
+                        <td>${dur}</td>
+                        <td>${UTT.esc(s.ticketType)}</td>
+                        <td><strong>${UTT.money(s.fee)}</strong></td>
+                        <td>${UTT.esc(s.staffName)}</td>
+                        <td><span class="badge ${badge}">${UTT.esc(s.status)}</span></td>
+                        <td><button type="button" class="btn btn-outline btn-sm" onclick="window._viewImg('${s.id}')"><i class="fa-regular fa-images"></i></button></td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="14" class="empty-row">Không có lượt gửi xe khớp bộ lọc.</td></tr>';
+            }
+
+            window._viewImg = id => {
+                const s = UTT.loadDB().sessions.find(x => x.id === id);
+                if (!s) return;
+                document.getElementById('imgModalTitle').textContent = `Chi tiết lượt ${s.id} · ${s.plate}`;
+                document.getElementById('imgModalBody').innerHTML = `
+                    <div class="cam-box"><strong>Ảnh lúc vào (${UTT.esc(s.inTime)})</strong><img class="cam-preview" style="margin-top:8px;" src="${s.imgIn || UTT.makePlateImage(s.plate, 'VÀO', '#1c3563')}"></div>
+                    <div class="cam-box"><strong>Ảnh lúc ra (${UTT.esc(s.outTime || 'Chưa ra')})</strong>${s.imgOut ? `<img class="cam-preview" style="margin-top:8px;" src="${s.imgOut}">` : '<div style="height:150px;display:grid;place-items:center;color:var(--text-secondary);">Xe vẫn đang gửi trong bãi</div>'}</div>
+                `;
+                document.getElementById('imgModal').classList.add('open');
+            };
+
+            const cols = ['Mã lượt', 'Biển số', 'Mã RFID', 'Chủ xe', 'Loại xe', 'Ô đỗ', 'Giờ vào', 'Giờ ra', 'Phút gửi', 'Loại vé', 'Phí (VNĐ)', 'Nhân viên', 'Trạng thái'];
+            const toArr = list => list.map(s => [s.id, s.plate, s.rfid, s.ownerName, s.vehicleType, s.slotId, s.inTime, s.outTime || '', s.durationMin || '', s.ticketType, s.fee, s.staffName, s.status]);
+            document.getElementById('btnExpCsv').onclick = () => UTT.exportCSV('nhat-ky-gui-xe-UTT.csv', cols, toArr(getFiltered()));
+            document.getElementById('btnExpXls').onclick = () => UTT.exportExcelHTML('nhat-ky-gui-xe-UTT.xls', 'Nhật ký gửi xe UTT iPark', cols, toArr(getFiltered()));
+
+            ['hFrom', 'hTo', 'hQuery', 'hZone', 'hType', 'hTicket', 'hStatus'].forEach(id => {
+                document.getElementById(id).addEventListener('input', render);
+                document.getElementById(id).addEventListener('change', render);
+            });
+            document.getElementById('imgModalClose').onclick = () => document.getElementById('imgModal').classList.remove('open');
+            render();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng dẫn & Đánh giá - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+
+<div class="page-top-bar">
+    <div>
+        <h1>Hướng dẫn sử dụng & Đánh giá trải nghiệm</h1>
+        <p>CN-14 · Mô tả nhanh tính năng, FAQ, tối thiểu 02 video minh họa, khảo sát người dùng và trang tổng hợp cho Admin.</p>
+    </div>
+    <a href="index.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Trang chủ</a>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="spGuide"><i class="fa-solid fa-book-open"></i> Hướng dẫn & 02 Video</button>
+    <button class="tab-btn" data-tab="spFaq"><i class="fa-solid fa-circle-question"></i> Câu hỏi thường gặp (FAQ)</button>
+    <button class="tab-btn" data-tab="spForm"><i class="fa-solid fa-comment-dots"></i> Góp ý & Khảo sát</button>
+    <button class="tab-btn" data-tab="spAdmin"><i class="fa-solid fa-chart-pie"></i> Tổng hợp đánh giá (Admin)</button>
+</div>
+
+<section class="tab-panel active" id="spGuide">
+    <div class="grid-3">
+        <div class="card"><div class="card-icon icon-blue"><i class="fa-solid fa-car-side"></i></div><h3>1. Vào / Ra cổng (CN-04)</h3><p>Quét RFID, OCR biển số, kiểm tra Blacklist & vé tháng, đối chiếu cặp ảnh vào–ra trước khi mở rào.</p></div>
+        <div class="card"><div class="card-icon icon-green"><i class="fa-solid fa-map-location-dot"></i></div><h3>2. Sơ đồ 4 màu (CN-05)</h3><p>Quan sát Khu A/B theo loại xe, tìm chỗ gần cổng và đổi ô đỗ trực tiếp trên bản đồ.</p></div>
+        <div class="card"><div class="card-icon icon-orange"><i class="fa-solid fa-mobile-screen-button"></i></div><h3>3. Cổng cá nhân (CN-13)</h3><p>Xem chỗ trống trên điện thoại, đăng ký vé tháng online và báo mất thẻ khẩn cấp từ xa.</p></div>
+    </div>
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3><i class="fa-solid fa-video"></i> <span id="vidTitleText1">Video 01: Giới thiệu hệ thống UTT iPark</span></h3>
+            </div>
+            <div style="position:relative;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden;">
+                <video id="vidPlayer1" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;display:none;background:#000;"></video>
+                <div id="vidEmpty1" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#cbd5e1;text-align:center;padding:16px;">
+                    <i class="fa-solid fa-film" style="font-size:32px;opacity:.75;"></i>
+                    <span id="vidEmptyText1" style="font-size:13.5px;font-weight:500;">Chưa có video giới thiệu.</span>
+                </div>
+            </div>
+            <div id="vidMeta1" style="font-size:12px;color:var(--text-secondary);margin-top:8px;min-height:16px;"></div>
+            <div id="vidCtrl1"></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3><i class="fa-solid fa-video"></i> <span id="vidTitleText2">Video 02: Hướng dẫn sử dụng thực tế</span></h3>
+            </div>
+            <div style="position:relative;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden;">
+                <video id="vidPlayer2" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:contain;display:none;background:#000;"></video>
+                <div id="vidEmpty2" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#cbd5e1;text-align:center;padding:16px;">
+                    <i class="fa-solid fa-film" style="font-size:32px;opacity:.75;"></i>
+                    <span id="vidEmptyText2" style="font-size:13.5px;font-weight:500;">Chưa có video hướng dẫn.</span>
+                </div>
+            </div>
+            <div id="vidMeta2" style="font-size:12px;color:var(--text-secondary);margin-top:8px;min-height:16px;"></div>
+            <div id="vidCtrl2"></div>
+        </div>
+    </div>
+</section>
+
+<section class="tab-panel" id="spFaq">
+    <div class="panel">
+        <div class="filter-bar"><input id="faqSearch" class="form-control" placeholder="Tìm nhanh câu hỏi FAQ..."></div>
+        <div id="faqList"></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="spForm">
+    <div class="panel">
+        <div class="panel-head"><h3>Biểu mẫu góp ý, báo lỗi & khảo sát trải nghiệm thử</h3></div>
+        <form id="fbForm">
+            <div class="form-grid-3">
+                <div class="form-group"><label>Họ tên</label><input id="fbName" class="form-control" required></div>
+                <div class="form-group"><label>Vai trò / Lớp</label><select id="fbRole" class="form-control"><option>Sinh viên</option><option>Giảng viên</option><option>Cán bộ</option><option>Bảo vệ / Vận hành</option></select></div>
+                <div class="form-group"><label>Mức độ hài lòng (1-5 sao)</label><select id="fbRate" class="form-control"><option value="5">5 sao — Rất hài lòng</option><option value="4">4 sao — Hài lòng</option><option value="3">3 sao — Bình thường</option><option value="2">2 sao — Cần cải thiện</option><option value="1">1 sao — Chưa tốt</option></select></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>Loại phản hồi</label><select id="fbType" class="form-control"><option>Đánh giá trải nghiệm</option><option>Đề xuất cải tiến</option><option>Báo lỗi kỹ thuật</option></select></div>
+                <div class="form-group"><label>Liên hệ (không bắt buộc)</label><input id="fbContact" class="form-control" placeholder="Email / SĐT"></div>
+            </div>
+            <div class="form-group"><label>Tính năng đã trải nghiệm</label><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;" id="fbFeatChecks"></div></div>
+            <div class="form-group"><label>Nội dung góp ý / mô tả lỗi</label><textarea id="fbContent" class="form-control" required></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Gửi đánh giá</button>
+        </form>
+    </div>
+</section>
+
+<section class="tab-panel" id="spAdmin">
+    <div id="spAdminBody"></div>
+</section>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'support', allowedRoles: ['ADMIN', 'STAFF', 'USER'], allowGuest: true });
+        const isAdmin = Boolean(ctx && ctx.user && ctx.user.role === 'ADMIN');
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                document.getElementById(b.dataset.tab).classList.add('active');
+                if (b.dataset.tab === 'spAdmin') renderAdmin();
+            };
+        });
+
+        (() => {
+            const IDB_NAME = 'utt_ipark_videos';
+            const IDB_VERSION = 1;
+            const IDB_STORE = 'videos';
+            const MAX_VIDEO_MB = 200;
+            const MAX_VIDEO_BYTES = MAX_VIDEO_MB * 1024 * 1024;
+
+            const DEFAULT_VIDEOS = {
+                1: { title: 'Video 01: Giới thiệu hệ thống UTT iPark' },
+                2: { title: 'Video 02: Hướng dẫn sử dụng thực tế' }
+            };
+
+            const activeObjectUrls = { 1: null, 2: null };
+            const loadedBlobVersions = { 1: null, 2: null };
+            const renderSeq = { 1: 0, 2: 0 };
+            const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('utt_ipark_guide_videos') : null;
+
+            function openVideoDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) {
+                        reject(new Error('Trình duyệt không hỗ trợ IndexedDB.'));
+                        return;
+                    }
+                    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error || new Error('Không thể mở kho lưu trữ video.'));
+                });
+            }
+
+            async function idbPutVideo(key, fileBlob) {
+                const db = await openVideoDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(fileBlob, key);
+                    tx.oncomplete = () => { db.close(); resolve(); };
+                    tx.onerror = () => { db.close(); reject(tx.error || new Error('Lưu video thất bại.')); };
+                    tx.onabort = () => { db.close(); reject(tx.error || new Error('Bộ nhớ trình duyệt không đủ để lưu video.')); };
+                });
+            }
+
+            async function idbGetVideo(key) {
+                const db = await openVideoDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => { db.close(); resolve(req.result || null); };
+                    req.onerror = () => { db.close(); reject(req.error || new Error('Đọc video thất bại.')); };
+                });
+            }
+
+            async function idbDeleteVideo(key) {
+                const db = await openVideoDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(key);
+                    tx.oncomplete = () => { db.close(); resolve(); };
+                    tx.onerror = () => { db.close(); reject(tx.error || new Error('Xóa video thất bại.')); };
+                });
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes || bytes <= 0) return '0 B';
+                const units = ['B', 'KB', 'MB', 'GB'];
+                const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+                const val = bytes / Math.pow(1024, i);
+                return `${i === 0 ? val : val.toFixed(1)} ${units[i]}`;
+            }
+
+            function isValidVideoFile(file) {
+                if (!file) return false;
+                if (file.type && file.type.startsWith('video/')) return true;
+                return /\.(mp4|webm|ogg|m4v|mov)$/i.test(file.name || '');
+            }
+
+            function getVideoMeta(n) {
+                const db = UTT.loadDB() || {};
+                const raw = (db.guideVideos && db.guideVideos[n]) || {};
+                const hasVideo = raw.sourceType === 'upload' && Boolean(raw.blobVersion);
+                return {
+                    title: raw.title || DEFAULT_VIDEOS[n].title,
+                    hasVideo,
+                    fileName: hasVideo ? (raw.fileName || '') : '',
+                    fileSize: hasVideo ? Number(raw.fileSize || 0) : 0,
+                    fileType: hasVideo ? (raw.fileType || '') : '',
+                    updatedAt: raw.updatedAt || '',
+                    updatedBy: raw.updatedBy || '',
+                    blobVersion: hasVideo ? raw.blobVersion : null
+                };
+            }
+
+            function clearPlayer(n, emptyMsg) {
+                const player = document.getElementById('vidPlayer' + n);
+                const emptyBox = document.getElementById('vidEmpty' + n);
+                const emptyText = document.getElementById('vidEmptyText' + n);
+                if (player) {
+                    player.pause();
+                    player.removeAttribute('src');
+                    player.load();
+                    player.style.display = 'none';
+                }
+                if (activeObjectUrls[n]) {
+                    URL.revokeObjectURL(activeObjectUrls[n]);
+                    activeObjectUrls[n] = null;
+                }
+                loadedBlobVersions[n] = null;
+                if (emptyText) emptyText.textContent = emptyMsg;
+                if (emptyBox) emptyBox.style.display = 'flex';
+            }
+
+            function syncDeleteButton(n) {
+                const delBtn = document.getElementById('btnDeleteVid' + n);
+                if (delBtn) delBtn.disabled = !getVideoMeta(n).hasVideo;
+            }
+
+            async function renderSlot(n) {
+                const seq = ++renderSeq[n];
+                const info = getVideoMeta(n);
+                const titleEl = document.getElementById('vidTitleText' + n);
+                const metaEl = document.getElementById('vidMeta' + n);
+                const player = document.getElementById('vidPlayer' + n);
+                const emptyBox = document.getElementById('vidEmpty' + n);
+
+                if (titleEl) titleEl.textContent = info.title;
+                syncDeleteButton(n);
+
+                if (!info.hasVideo) {
+                    const msg = isAdmin
+                        ? 'Chưa có video. Chọn file video bên dưới để tải lên.'
+                        : 'Chưa có video hướng dẫn. Vui lòng chờ Admin cập nhật.';
+                    clearPlayer(n, msg);
+                    if (metaEl) metaEl.textContent = '';
+                    return;
+                }
+
+                const metaParts = [];
+                if (info.fileName) metaParts.push(info.fileName);
+                if (info.fileSize) metaParts.push(formatBytes(info.fileSize));
+                if (info.updatedAt) metaParts.push(`Cập nhật: ${info.updatedAt}${info.updatedBy ? ' · ' + info.updatedBy : ''}`);
+                if (metaEl) metaEl.textContent = metaParts.join(' · ');
+
+                if (loadedBlobVersions[n] === info.blobVersion && activeObjectUrls[n]) {
+                    return;
+                }
+
+                try {
+                    const blob = await idbGetVideo('guide_video_' + n);
+                    if (seq !== renderSeq[n]) return;
+                    if (!blob) {
+                        clearPlayer(n, 'Không tìm thấy dữ liệu video trên trình duyệt này. Vui lòng Admin tải lại.');
+                        return;
+                    }
+                    const nextUrl = URL.createObjectURL(blob);
+                    if (activeObjectUrls[n]) {
+                        URL.revokeObjectURL(activeObjectUrls[n]);
+                    }
+                    activeObjectUrls[n] = nextUrl;
+                    loadedBlobVersions[n] = info.blobVersion;
+                    if (player) {
+                        player.src = nextUrl;
+                        player.style.display = 'block';
+                    }
+                    if (emptyBox) emptyBox.style.display = 'none';
+                } catch {
+                    if (seq !== renderSeq[n]) return;
+                    clearPlayer(n, 'Không thể đọc video từ bộ nhớ trình duyệt.');
+                }
+            }
+
+            async function renderVideos() {
+                await Promise.all([renderSlot(1), renderSlot(2)]);
+            }
+
+            async function saveVideo(n) {
+                if (!isAdmin) {
+                    UTT.toast('Chỉ tài khoản Admin mới có quyền tải video lên.', 'err');
+                    return;
+                }
+                const fileInput = document.getElementById('vidFile' + n);
+                const titleInput = document.getElementById('vidTitleInput' + n);
+                const pickedEl = document.getElementById('vidPicked' + n);
+                const saveBtn = document.getElementById('btnSaveVid' + n);
+                const delBtn = document.getElementById('btnDeleteVid' + n);
+
+                const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+                const nextTitle = titleInput ? titleInput.value.trim() : '';
+                const current = getVideoMeta(n);
+
+                if (!file) {
+                    if (!current.hasVideo) {
+                        UTT.toast('Vui lòng chọn file video để tải lên.', 'err');
+                        return;
+                    }
+                    if (!nextTitle || nextTitle === current.title) {
+                        UTT.toast('Chọn file video mới hoặc thay đổi tiêu đề trước khi lưu.', 'err');
+                        return;
+                    }
+                } else {
+                    if (!isValidVideoFile(file)) {
+                        UTT.toast('Định dạng chưa hợp lệ. Hãy chọn file MP4, WebM, OGG hoặc MOV.', 'err');
+                        return;
+                    }
+                    if (file.size > MAX_VIDEO_BYTES) {
+                        UTT.toast(`Dung lượng video vượt quá ${MAX_VIDEO_MB} MB. Hãy nén video trước khi tải lên.`, 'err');
+                        return;
+                    }
+                }
+
+                const origSaveHtml = saveBtn ? saveBtn.innerHTML : '';
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
+                }
+                if (delBtn) delBtn.disabled = true;
+
+                try {
+                    let nextBlobVersion = current.blobVersion;
+                    let nextFileName = current.fileName;
+                    let nextFileSize = current.fileSize;
+                    let nextFileType = current.fileType;
+
+                    if (file) {
+                        await idbPutVideo('guide_video_' + n, file);
+                        nextBlobVersion = Date.now();
+                        nextFileName = file.name;
+                        nextFileSize = file.size;
+                        nextFileType = file.type || 'video/mp4';
+                    }
+
+                    const db = UTT.loadDB() || {};
+                    if (!db.guideVideos) db.guideVideos = {};
+                    const editorName = ctx.user.fullName || ctx.user.name || ctx.user.username || ctx.user.email || 'Admin';
+
+                    db.guideVideos[n] = {
+                        sourceType: 'upload',
+                        title: nextTitle || current.title,
+                        fileName: nextFileName,
+                        fileSize: nextFileSize,
+                        fileType: nextFileType,
+                        blobVersion: nextBlobVersion,
+                        updatedAt: `${UTT.nowDate()} ${UTT.nowTime()}`,
+                        updatedBy: editorName
+                    };
+                    UTT.saveDB(db);
+
+                    if (fileInput) fileInput.value = '';
+                    if (pickedEl) pickedEl.textContent = '';
+                    if (channel) channel.postMessage({ type: 'updated', slot: n });
+
+                    await renderSlot(n);
+                    UTT.toast(
+                        file
+                            ? `Đã tải lên & đồng bộ video 0${n} sang trang sinh viên.`
+                            : `Đã cập nhật tiêu đề video 0${n}.`,
+                        'ok'
+                    );
+                } catch (err) {
+                    UTT.toast(err && err.message ? err.message : 'Không thể lưu video lên trình duyệt.', 'err');
+                } finally {
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = origSaveHtml;
+                    }
+                    syncDeleteButton(n);
+                }
+            }
+
+            async function deleteVideo(n) {
+                if (!isAdmin) {
+                    UTT.toast('Chỉ tài khoản Admin mới có quyền xóa video.', 'err');
+                    return;
+                }
+                if (!getVideoMeta(n).hasVideo) return;
+                if (!confirm(`Bạn có chắc muốn xóa video 0${n} khỏi hệ thống?`)) return;
+
+                try {
+                    await idbDeleteVideo('guide_video_' + n);
+                    const db = UTT.loadDB() || {};
+                    if (db.guideVideos) {
+                        delete db.guideVideos[n];
+                    }
+                    UTT.saveDB(db);
+
+                    const titleInput = document.getElementById('vidTitleInput' + n);
+                    const fileInput = document.getElementById('vidFile' + n);
+                    const pickedEl = document.getElementById('vidPicked' + n);
+                    if (titleInput) titleInput.value = DEFAULT_VIDEOS[n].title;
+                    if (fileInput) fileInput.value = '';
+                    if (pickedEl) pickedEl.textContent = '';
+
+                    if (channel) channel.postMessage({ type: 'deleted', slot: n });
+                    await renderSlot(n);
+                    UTT.toast(`Đã xóa video 0${n}.`, 'ok');
+                } catch {
+                    UTT.toast('Xóa video thất bại.', 'err');
+                }
+            }
+
+            function renderVideoControls() {
+                [1, 2].forEach(n => {
+                    const ctrlBox = document.getElementById('vidCtrl' + n);
+                    if (!ctrlBox) return;
+                    if (!isAdmin) {
+                        ctrlBox.innerHTML = '';
+                        return;
+                    }
+                    const info = getVideoMeta(n);
+                    ctrlBox.innerHTML = `
+                        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px dashed var(--border-color);">
+                            <input id="vidTitleInput${n}" class="form-control" value="${UTT.esc(info.title)}" placeholder="Tiêu đề video 0${n}...">
+                            <input id="vidFile${n}" type="file" accept="video/mp4,video/webm,video/ogg,.m4v,.mov" class="form-control" style="padding:6px;">
+                            <div id="vidPicked${n}" style="font-size:12px;color:var(--text-secondary);"></div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary btn-sm" id="btnSaveVid${n}"><i class="fa-solid fa-upload"></i> Tải lên & đồng bộ</button>
+                                <button type="button" class="btn btn-outline btn-sm" id="btnDeleteVid${n}" ${info.hasVideo ? '' : 'disabled'}><i class="fa-solid fa-trash"></i> Xóa video</button>
+                            </div>
+                            <small style="font-size:12px;color:var(--text-secondary);">Chỉ tài khoản Admin nhìn thấy khung này. Khuyến nghị file MP4 (H.264) hoặc WebM, tối đa ${MAX_VIDEO_MB} MB.</small>
+                        </div>
+                    `;
+                    const fileInput = document.getElementById('vidFile' + n);
+                    const pickedEl = document.getElementById('vidPicked' + n);
+                    fileInput.onchange = () => {
+                        const f = fileInput.files && fileInput.files[0];
+                        pickedEl.textContent = f ? `Đã chọn: ${f.name} (${formatBytes(f.size)})` : '';
+                    };
+                    document.getElementById('btnSaveVid' + n).onclick = () => saveVideo(n);
+                    document.getElementById('btnDeleteVid' + n).onclick = () => deleteVideo(n);
+                });
+            }
+
+            renderVideoControls();
+            renderVideos();
+
+            window.addEventListener('storage', renderVideos);
+            if (channel) {
+                channel.onmessage = () => renderVideos();
+            }
+            window.addEventListener('pagehide', () => {
+                [1, 2].forEach(n => {
+                    if (activeObjectUrls[n]) {
+                        URL.revokeObjectURL(activeObjectUrls[n]);
+                        activeObjectUrls[n] = null;
+                    }
+                });
+            });
+        })();
+
+        const FAQS = [
+            { q: 'Thẻ RFID bị mất thì xử lý thế nào?', a: 'Sinh viên/GV vào Cổng tiện ích cá nhân (CN-13) → Báo mất thẻ khẩn cấp để khóa thẻ ngay từ xa. Sau đó liên hệ bảo vệ đối chiếu ảnh lúc vào và lập biên bản sự cố (CN-10).' },
+            { q: 'Vé tháng hết hạn hoặc tạm khóa thì có được miễn phí?', a: 'Không. Khi quét thẻ ở CN-04, hệ thống sẽ cảnh báo và tự chuyển sang tính phí theo bảng giá vé lượt (CN-12).' },
+            { q: 'Tại sao không cho phép xóa lượt gửi xe trong lịch sử (CN-06)?', a: 'Dữ liệu nhật ký là dữ liệu gốc phục vụ đối soát, giải quyết khiếu nại và kiểm toán nên được khóa chỉ đọc.' },
+            { q: 'Ai được phép xem Audit log và sửa bảng giá?', a: 'Chỉ tài khoản có vai trò Quản trị viên (Admin) mới mở được trang Cấu hình hệ thống & Audit log (CN-12).' }
+        ];
+        function renderFaq() {
+            const q = document.getElementById('faqSearch').value.trim().toLowerCase();
+            const list = FAQS.filter(f => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+            document.getElementById('faqList').innerHTML = list.map(f => `<details style="border:1px solid var(--border-color);border-radius:10px;padding:12px 14px;margin-bottom:10px;"><summary style="font-weight:700;cursor:pointer;font-size:14px;">${UTT.esc(f.q)}</summary><p style="margin-top:8px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;">${UTT.esc(f.a)}</p></details>`).join('');
+        }
+        document.getElementById('faqSearch').oninput = renderFaq; renderFaq();
+
+        const FEATS = ['Quản lý xe vào / ra', 'Sơ đồ bãi đỗ & Tìm chỗ trống', 'Đăng ký & Gia hạn vé tháng', 'Lịch sử & Biên lai', 'Cổng tiện ích cá nhân', 'Hướng dẫn & FAQ'];
+        document.getElementById('fbFeatChecks').innerHTML = FEATS.map(f => `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" value="${UTT.esc(f)}"> ${UTT.esc(f)}</label>`).join('');
+
+        document.getElementById('fbForm').onsubmit = e => {
+            e.preventDefault();
+            const db = UTT.loadDB();
+            const feats = [...document.querySelectorAll('#fbFeatChecks input:checked')].map(c => c.value);
+            db.feedbacks.unshift({
+                id: 'FB-' + Date.now(), date: `${UTT.nowDate()} ${UTT.nowTime()}`,
+                name: document.getElementById('fbName').value.trim(), role: document.getElementById('fbRole').value,
+                contact: document.getElementById('fbContact').value.trim(), rating: Number(document.getElementById('fbRate').value),
+                type: document.getElementById('fbType').value, features: feats, content: document.getElementById('fbContent').value.trim()
+            });
+            UTT.saveDB(db);
+            document.getElementById('fbForm').reset();
+            UTT.toast('Cảm ơn bạn! Đã lưu phản hồi vào hệ thống.', 'ok');
+        };
+
+        function renderAdmin() {
+            const box = document.getElementById('spAdminBody');
+            if (!isAdmin) {
+                box.innerHTML = '<div class="access-denied"><i class="fa-solid fa-shield-halved"></i><h2>Chỉ dành cho Admin</h2><p>Trang tổng hợp điểm hài lòng và xuất danh sách phản hồi yêu cầu đăng nhập tài khoản Quản trị viên (CN-14).</p><a href="login.html?next=support.html" class="btn btn-navy">Đăng nhập Admin</a></div>';
+                return;
+            }
+            const db = UTT.loadDB();
+            const avg = db.feedbacks.length ? (db.feedbacks.reduce((s, f) => s + f.rating, 0) / db.feedbacks.length).toFixed(2) : '0.00';
+            const sat = db.feedbacks.length ? Math.round((db.feedbacks.filter(f => f.rating >= 4).length / db.feedbacks.length) * 100) : 0;
+            box.innerHTML = `
+                <div class="grid-3">
+                    <div class="kpi-card"><div class="kpi-top"><span>Điểm trung bình</span></div><div class="kpi-val">${avg} / 5</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tổng lượt khảo sát</span></div><div class="kpi-val">${db.feedbacks.length}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tỷ lệ hài lòng (4–5★)</span></div><div class="kpi-val">${sat}%</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Danh sách phản hồi</h3><button class="btn btn-navy btn-sm" id="btnExpFb"><i class="fa-solid fa-file-csv"></i> Xuất CSV</button></div>
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Thời gian</th><th>Người gửi</th><th>Vai trò</th><th>Sao</th><th>Loại</th><th>Tính năng</th><th>Nội dung</th></tr></thead>
+                    <tbody>${db.feedbacks.map(f => `<tr><td>${UTT.esc(f.date)}</td><td><strong>${UTT.esc(f.name)}</strong></td><td>${UTT.esc(f.role)}</td><td>${'★'.repeat(f.rating)}</td><td>${UTT.esc(f.type)}</td><td>${UTT.esc((f.features || []).join(', '))}</td><td>${UTT.esc(f.content)}</td></tr>`).join('')}</tbody></table></div>
+                </div>
+            `;
+            document.getElementById('btnExpFb').onclick = () => {
+                UTT.exportCSV('danh-gia-UTT-iPark.csv', ['Thời gian', 'Người gửi', 'Vai trò', 'Liên hệ', 'Sao', 'Loại', 'Tính năng', 'Nội dung'],
+                    db.feedbacks.map(f => [f.date, f.name, f.role, f.contact, f.rating, f.type, (f.features || []).join('; '), f.content]));
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ đồ bãi đỗ - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Sơ đồ bãi đỗ & Tìm chỗ trống</h1>
+        <p>CN-05 · Chia rõ Khu A / Khu B theo loại xe với 4 màu trạng thái, đồng bộ tức thời với làn vào/ra.</p>
+    </div>
+    <a href="dashboard.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Tổng quan</a>
+</div>
+
+<div class="panel">
+    <div class="filter-bar" style="margin-bottom:10px;">
+        <select id="fZone" class="form-control"><option value="">Tất cả khu</option><option value="A">Khu A</option><option value="B">Khu B</option></select>
+        <select id="fType" class="form-control"><option value="">Mọi loại xe</option><option value="Xe máy">Xe máy</option><option value="Ô tô">Ô tô</option><option value="Xe đạp điện">Xe đạp điện</option></select>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="fNearGate"> Chỉ vị trí trống gần cổng
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="btnBestSpot"><i class="fa-solid fa-wand-magic-sparkles"></i> Tìm chỗ gần nhất</button>
+    </div>
+    <div class="legend-row">
+        <span><i class="legend-dot" style="background:#22c55e;"></i>Trống</span>
+        <span><i class="legend-dot" style="background:#ef4444;"></i>Đã có xe</span>
+        <span><i class="legend-dot" style="background:#f59e0b;"></i>Đã đặt trước</span>
+        <span><i class="legend-dot" style="background:#64748b;"></i>Bảo trì</span>
+    </div>
+</div>
+
+<div id="mapZonesWrap"></div>
+
+<div class="modal-backdrop" id="slotModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3 id="slotModalTitle">Chi tiết ô đỗ</h3><button class="modal-close" type="button" id="slotModalClose">&times;</button></div>
+        <div id="slotModalBody"></div>
+        <div class="modal-foot" id="slotModalFoot"></div>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'map', allowedRoles: ['ADMIN', 'STAFF', 'USER'] });
+        if (ctx && !ctx.denied) {
+            const isOps = ctx.user.role === 'ADMIN' || ctx.user.role === 'STAFF';
+            let highlightId = '';
+
+            function renderMap() {
+                const db = UTT.loadDB();
+                const fZone = document.getElementById('fZone').value;
+                const fType = document.getElementById('fType').value;
+                const fNear = document.getElementById('fNearGate').checked;
+                const zones = db.settings.zones.filter(z => !fZone || z.id === fZone);
+
+                document.getElementById('mapZonesWrap').innerHTML = zones.map(z => {
+                    const allZ = db.slots.filter(s => s.zone === z.id);
+                    const freeZ = allZ.filter(s => s.status === 'free').length;
+                    const usableZ = allZ.filter(s => s.status !== 'maintenance').length;
+                    const types = ['Ô tô', 'Xe máy', 'Xe đạp điện'].filter(t => !fType || t === fType);
+                    const blocks = types.map(t => {
+                        const list = allZ.filter(s => s.type === t && (!fNear || (s.nearGate && s.status === 'free')));
+                        if (!list.length) return '';
+                        const fCount = list.filter(s => s.status === 'free').length;
+                        return `<div style="margin-bottom:16px;">
+                            <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-secondary);">
+                                <i class="fa-solid ${t === 'Ô tô' ? 'fa-car' : t === 'Xe máy' ? 'fa-motorcycle' : 'fa-bicycle'}"></i> ${t} (${fCount} trống / ${list.length} ô hiển thị)
+                            </div>
+                            <div class="slot-grid">
+                                ${list.map(s => {
+                                    const sess = s.sessionId ? db.sessions.find(x => x.id === s.sessionId) : null;
+                                    const meta = s.status === 'occupied' && sess ? sess.plate : s.status === 'reserved' ? 'Đặt trước' : s.status === 'maintenance' ? 'Bảo trì' : (s.nearGate ? 'Trống · Gần cổng' : 'Trống');
+                                    return `<button type="button" class="slot-tile ${s.status} ${s.id === highlightId ? 'highlight' : ''}" onclick="window._openSlot('${s.id}')">
+                                        <span class="s-code">${s.id}</span>
+                                        <span class="s-meta">${UTT.esc(meta)}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>`;
+                    }).join('');
+                    return `<div class="panel">
+                        <div class="panel-head">
+                            <h3><i class="fa-solid fa-layer-group"></i> ${UTT.esc(z.name)}</h3>
+                            <span class="badge ${freeZ === 0 ? 'badge-danger' : 'badge-success'}">Trống ${freeZ} / ${usableZ} ô khả dụng</span>
+                        </div>
+                        ${blocks || '<p class="panel-sub">Không có ô phù hợp bộ lọc hiện tại.</p>'}
+                    </div>`;
+                }).join('');
+            }
+
+            window._openSlot = id => {
+                const db = UTT.loadDB();
+                const s = db.slots.find(x => x.id === id);
+                if (!s) return;
+                document.getElementById('slotModalTitle').textContent = `Ô đỗ ${s.id} · Khu ${s.zone} (${s.type})`;
+                const stText = { free: 'Trống', occupied: 'Đã có xe', reserved: 'Đã đặt trước', maintenance: 'Bảo trì' }[s.status];
+                const badgeCls = { free: 'badge-success', occupied: 'badge-danger', reserved: 'badge-warning', maintenance: 'badge-neutral' }[s.status];
+                let body = `<div class="receipt-row"><span>Trạng thái</span><span class="badge ${badgeCls}">${stText}</span></div>
+                            <div class="receipt-row"><span>Vị trí</span><strong>${s.nearGate ? 'Gần cổng vào/ra' : 'Bên trong bãi'}</strong></div>`;
+                let foot = `<button type="button" class="btn btn-outline" onclick="document.getElementById('slotModal').classList.remove('open')">Đóng</button>`;
+
+                if (s.status === 'occupied' && s.sessionId) {
+                    const sess = db.sessions.find(x => x.id === s.sessionId);
+                    if (sess) {
+                        body += isOps ? `
+                            <div class="receipt-row"><span>Biển số</span><span class="plate-tag">${UTT.esc(sess.plate)}</span></div>
+                            <div class="receipt-row"><span>Mã thẻ RFID</span><strong>${UTT.esc(sess.rfid)}</strong></div>
+                            <div class="receipt-row"><span>Chủ xe</span><strong>${UTT.esc(sess.ownerName)}</strong></div>
+                            <div class="receipt-row"><span>Giờ vào</span><strong>${UTT.esc(sess.inTime)}</strong></div>
+                            <div class="receipt-row"><span>Loại vé</span><strong>${UTT.esc(sess.ticketType)}</strong></div>
+                        ` : `<div class="alert-box info" style="margin-top:10px;">Ô này hiện đã có phương tiện đang gửi. Thông tin biển số/thẻ chỉ hiển thị với Admin và Bảo vệ.</div>`;
+                        if (isOps) {
+                            const freeTargets = db.slots.filter(x => x.status === 'free' && x.type === s.type);
+                            if (freeTargets.length) {
+                                body += `<div class="form-group" style="margin-top:12px;"><label>Đổi ô đỗ (khi xe đỗ sai vị trí)</label><select id="moveTarget" class="form-control">${freeTargets.map(x => `<option value="${x.id}">${x.id} (Khu ${x.zone})</option>`).join('')}</select></div>`;
+                                foot = `<button type="button" class="btn btn-navy" onclick="window._moveVehicle('${s.id}','${sess.id}')"><i class="fa-solid fa-arrows-left-right"></i> Chuyển sang ô đã chọn</button>` + foot;
+                            }
+                            body += `<div class="alert-box warn" style="margin-top:8px;">Không cho phép đánh dấu Bảo trì lên ô đang có xe.</div>`;
+                        }
+                    }
+                } else if (isOps && (s.status === 'free' || s.status === 'maintenance' || s.status === 'reserved')) {
+                    const btns = [];
+                    if (s.status === 'free') {
+                        btns.push(`<button type="button" class="btn btn-warning" onclick="window._setSlotStatus('${s.id}','maintenance')"><i class="fa-solid fa-screwdriver-wrench"></i> Chuyển sang Bảo trì</button>`);
+                        btns.push(`<button type="button" class="btn btn-outline" onclick="window._setSlotStatus('${s.id}','reserved')">Đặt trước</button>`);
+                    } else {
+                        btns.push(`<button type="button" class="btn btn-success" onclick="window._setSlotStatus('${s.id}','free')"><i class="fa-solid fa-check"></i> Mở lại ô Trống</button>`);
+                    }
+                    foot = btns.join('') + foot;
+                }
+                document.getElementById('slotModalBody').innerHTML = body;
+                document.getElementById('slotModalFoot').innerHTML = foot;
+                document.getElementById('slotModal').classList.add('open');
+            };
+
+            window._setSlotStatus = (id, nextStatus) => {
+                const db = UTT.loadDB();
+                const s = db.slots.find(x => x.id === id);
+                if (!s || s.status === 'occupied') return UTT.toast('Không thể đổi trạng thái ô đang có xe.', 'err');
+                const prev = s.status;
+                s.status = nextStatus;
+                UTT.saveDB(db);
+                UTT.logAudit('Cập nhật trạng thái ô đỗ', id, `${prev} → ${nextStatus}`);
+                document.getElementById('slotModal').classList.remove('open');
+                UTT.toast(`Đã cập nhật ô ${id}.`, 'ok');
+                renderMap();
+            };
+
+            window._moveVehicle = (fromId, sessionId) => {
+                const toId = document.getElementById('moveTarget').value;
+                const db = UTT.loadDB();
+                const from = db.slots.find(x => x.id === fromId);
+                const to = db.slots.find(x => x.id === toId);
+                const sess = db.sessions.find(x => x.id === sessionId);
+                if (!from || !to || !sess || to.status !== 'free') return;
+                from.status = 'free'; from.sessionId = null;
+                to.status = 'occupied'; to.sessionId = sess.id;
+                sess.slotId = to.id; sess.zone = to.zone;
+                UTT.saveDB(db);
+                UTT.logAudit('Đổi ô đỗ cho xe', sess.plate, `Ô ${fromId} → Ô ${toId}`);
+                document.getElementById('slotModal').classList.remove('open');
+                UTT.toast(`Đã chuyển xe ${sess.plate} sang ô ${toId}.`, 'ok');
+                renderMap();
+            };
+
+            document.getElementById('btnBestSpot').onclick = () => {
+                const db = UTT.loadDB();
+                const fZone = document.getElementById('fZone').value;
+                const fType = document.getElementById('fType').value;
+                const best = db.slots.filter(s => s.status === 'free' && (!fZone || s.zone === fZone) && (!fType || s.type === fType))
+                    .sort((a, b) => (b.nearGate ? 1 : 0) - (a.nearGate ? 1 : 0))[0];
+                if (!best) return UTT.toast('Không còn ô trống phù hợp.', 'warn');
+                highlightId = best.id;
+                renderMap();
+                UTT.toast(`Gợi ý ô trống gần nhất: ${best.id} (Khu ${best.zone} · ${best.type})`, 'ok');
+            };
+
+            ['fZone', 'fType', 'fNearGate'].forEach(id => document.getElementById(id).onchange = renderMap);
+            document.getElementById('slotModalClose').onclick = () => document.getElementById('slotModal').classList.remove('open');
+            renderMap();
+        }
+    </script>
+</body>
+</html>

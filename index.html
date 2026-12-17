@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTT iPark | Hệ thống quản lý bãi đỗ xe thông minh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <header class="navbar" id="navbar">
+        <a href="#home" class="brand">
+            <img src="https://utt.edu.vn/uploads/file-manager/images/Logo%20UTT_logo-40x60-xanh.png" alt="UTT Logo" onerror="this.style.display='none'">
+            <div>
+                <h2>UTT iPARK</h2>
+                <span>SMART PARKING SYSTEM</span>
+            </div>
+        </a>
+        <div class="nav-right">
+            <a href="login.html" class="nav-login-btn" id="navLoginBtn">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Đăng nhập</span>
+            </a>
+            <button class="menu-btn" id="menuToggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Menu quản lý">
+        <div class="sidebar-brand">
+            <img src="https://utt.edu.vn/uploads/file-manager/images/Logo%20UTT_logo-40x60-xanh.png" alt="Logo UTT" class="brand-logo" onerror="this.style.display='none'">
+            <div class="brand-text">
+                <span class="brand-title">UTT iPARK</span>
+                <span class="brand-subtitle">Công nghệ GTVT</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <nav class="sidebar-menu" id="landingSidebarMenu"></nav>
+        <div class="sidebar-footer" id="landingSidebarFooter"></div>
+    </aside>
+
+    <div class="dot-navigation" id="dotNavigation">
+        <a href="#home" class="active" aria-label="Trang chủ"></a>
+        <a href="#about" aria-label="Về UTT"></a>
+        <a href="#problem" aria-label="Bối cảnh"></a>
+        <a href="#solution" aria-label="Phân hệ"></a>
+        <a href="#process" aria-label="Quy trình"></a>
+        <a href="#contact" aria-label="Bắt đầu"></a>
+    </div>
+
+    <section class="page hero" id="home">
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <i class="fa-solid fa-graduation-cap"></i>
+                TRƯỜNG ĐẠI HỌC CÔNG NGHỆ GIAO THÔNG VẬN TẢI · UTT iPARK
+            </div>
+            <h1>
+                Quản lý bãi đỗ xe
+                <span style="color:#55b5ff;">thông minh</span>
+                cho toàn trường
+            </h1>
+            <p>
+                Hệ sinh thái số hóa bãi đỗ xe phục vụ <strong>sinh viên, giảng viên và cán bộ nhà trường</strong>:
+                từ kiểm soát thẻ RFID & nhận diện biển số tại cổng, sơ đồ chỗ trống thời gian thực,
+                vé tháng trực tuyến đến báo cáo doanh thu và cổng tiện ích di động.
+            </p>
+            <div class="hero-actions">
+                <a href="dashboard.html" class="btn btn-primary" id="ctaStart">
+                    Bắt đầu vận hành <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="map.html" class="btn btn-outline">
+                    <i class="fa-solid fa-map-location-dot"></i> Xem sơ đồ bãi xe
+                </a>
+                <a href="portal.html" class="btn btn-outline">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Cổng cá nhân
+                </a>
+            </div>
+            <div class="hero-kpis" id="landingKpis"></div>
+        </div>
+        <div class="scroll-indicator">
+            CUỘN ĐỂ KHÁM PHÁ
+            <i class="fa-solid fa-angles-down"></i>
+        </div>
+    </section>
+
+    <section class="page about" id="about">
+        <div class="container about-layout">
+            <div class="about-image reveal">
+                <img src="https://utt.edu.vn/uploads/file-manager/images/anh-co-so-dao-tao/Co-so-Ha-Noi.jpg"
+                     alt="Trường Đại học Công nghệ Giao thông vận tải"
+                     onerror="this.src='https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1200&q=80'">
+                <div class="image-tag">
+                    <strong>UTT</strong>
+                    <span>Đổi mới – Sáng tạo – Phát triển</span>
+                </div>
+            </div>
+            <div class="about-text reveal delay-1">
+                <div class="section-label">ABOUT UTT</div>
+                <h2 class="section-title">Giới thiệu về <span class="blue-text">UTT iPark</span></h2>
+                <p>
+                    Trường Đại học Công nghệ Giao thông vận tải (UTT) là cơ sở giáo dục đại học định hướng ứng dụng,
+                    chú trọng chuyển đổi số trong quản lý và nâng cao trải nghiệm học tập, làm việc cho cộng đồng nhà trường.
+                </p>
+                <p>
+                    <strong>UTT iPark</strong> kết nối vận hành tại cổng bãi xe (Admin & Bảo vệ) với cổng tiện ích cá nhân
+                    dành cho Sinh viên, Giảng viên và Cán bộ — hoàn chỉnh từ khâu đăng ký, gửi xe, thanh toán đến thống kê đối soát.
+                </p>
+                <div class="about-points">
+                    <div class="about-point"><i class="fa-solid fa-id-card"></i> Thẻ RFID & OCR biển số</div>
+                    <div class="about-point"><i class="fa-solid fa-map-location-dot"></i> Đồng bộ Khu A / Khu B</div>
+                    <div class="about-point"><i class="fa-solid fa-qrcode"></i> Thanh toán & biên lai điện tử</div>
+                    <div class="about-point"><i class="fa-solid fa-shield-halved"></i> Phân quyền & Audit log</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="page problem" id="problem">
+        <div class="container problem-layout">
+            <div class="reveal">
+                <div class="section-label">WHY UTT iPARK?</div>
+                <h2 class="section-title">Giải quyết bài toán <span class="blue-text">vận hành thực tế</span></h2>
+                <p class="section-desc">Số hóa toàn bộ quy trình gửi xe giúp giảm ùn tắc giờ cao điểm, ngăn nhầm xe và minh bạch doanh thu từng ca trực.</p>
+                <div class="problem-list">
+                    <div class="problem-item">
+                        <i class="fa-solid fa-car"></i>
+                        <div>
+                            <h4>Hạn chế nhầm lẫn & gian lận</h4>
+                            <p>Đối chiếu ảnh lúc vào và lúc ra song song, tự chặn biển số lệch hoặc thẻ nằm trong danh sách đen.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <div>
+                            <h4>Tìm chỗ nhanh trước khi tới trường</h4>
+                            <p>Sinh viên, giảng viên xem ngay số chỗ trống Khu A / Khu B ngay trên điện thoại.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <h4>Chuẩn hóa xử lý sự cố</h4>
+                            <p>Mất thẻ, xe gửi quá hạn hay duyệt ngoại lệ mở rào đều được lập biên bản và lưu Audit log.</p>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <i class="fa-solid fa-database"></i>
+                        <div>
+                            <h4>Đối soát tài chính minh bạch</h4>
+                            <p>Mỗi biên lai mang mã duy nhất, tách rõ tiền mặt / QR động và chốt quỹ theo ca trực.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="problem-image reveal delay-2">
+                <img src="https://images.pexels.com/photos/13710290/pexels-photo-13710290.jpeg"
+                     alt="Bãi đỗ xe hiện đại"
+                     onerror="this.src='https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1200&q=80'">
+            </div>
+        </div>
+    </section>
+
+    <section class="page solution" id="solution">
+        <div class="container">
+            <div class="solution-header reveal">
+                <div class="section-label">ALL 14 MODULES</div>
+                <h2 class="section-title">Đầy đủ <span class="blue-text">phân hệ chức năng</span></h2>
+                <p class="section-desc">Hiển thị toàn bộ phân hệ của UTT iPark (khắc phục giới hạn 3 thẻ đầu của bản mẫu). Các trang nghiệp vụ tự kiểm tra quyền theo tài khoản đăng nhập.</p>
+            </div>
+            <div class="solution-grid" id="landingModulesGrid"></div>
+        </div>
+    </section>
+
+    <section class="page process" id="process">
+        <div class="container">
+            <div class="process-header reveal">
+                <div class="section-label">HOW IT WORKS</div>
+                <h2 class="section-title">Quy trình vận hành chuẩn</h2>
+                <p class="section-desc">Khép kín từ lúc xe đến cổng, kiểm tra điều kiện, gợi ý chỗ trống, thanh toán biên lai đến tổng hợp báo cáo.</p>
+            </div>
+            <div class="process-grid">
+                <div class="process-step reveal"><div class="step-circle"><i class="fa-solid fa-id-card"></i></div><span>01</span><h3>Quét RFID & OCR</h3><p>Đọc thẻ, chụp biển số và kiểm tra danh sách đen, vé tháng.</p></div>
+                <div class="process-step reveal delay-1"><div class="step-circle"><i class="fa-solid fa-square-parking"></i></div><span>02</span><h3>Gợi ý & cập nhật ô</h3><p>Tự đề xuất ô trống Khu A / B và đồng bộ sơ đồ tức thời.</p></div>
+                <div class="process-step reveal delay-2"><div class="step-circle"><i class="fa-solid fa-images"></i></div><span>03</span><h3>Đối chiếu ra bãi</h3><p>Hiển thị song song ảnh vào–ra, cảnh báo đỏ nếu lệch biển số.</p></div>
+                <div class="process-step reveal delay-1"><div class="step-circle"><i class="fa-solid fa-qrcode"></i></div><span>04</span><h3>Thanh toán & biên lai</h3><p>Miễn phí vé tháng còn hạn; thu tiền mặt/QR động cho vé lượt.</p></div>
+                <div class="process-step reveal delay-2"><div class="step-circle"><i class="fa-solid fa-chart-pie"></i></div><span>05</span><h3>Thống kê & Audit</h3><p>Báo cáo giờ cao điểm, doanh thu và lưu vết thao tác nhạy cảm.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="page contact" id="contact">
+        <div class="container contact-content reveal">
+            <div class="contact-icon"><i class="fa-solid fa-square-parking"></i></div>
+            <div class="section-label">UTT iPARK</div>
+            <h2 class="section-title">Sẵn sàng trải nghiệm <span class="blue-text">hệ thống?</span></h2>
+            <p class="section-desc">Đăng nhập với vai trò Quản trị viên, Bảo vệ hoặc Sinh viên để kiểm thử đầy đủ luồng nghiệp vụ CN-01 đến CN-14, hoặc gửi góp ý tại mục Hướng dẫn & Đánh giá.</p>
+            <div class="contact-actions">
+                <a href="login.html" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập hệ thống</a>
+                <a href="support.html" class="btn btn-ghost"><i class="fa-solid fa-circle-question"></i> Hướng dẫn & Góp ý</a>
+                <a href="#home" class="btn btn-ghost"><i class="fa-solid fa-arrow-up"></i> Lên đầu trang</a>
+            </div>
+            <div class="contact-info">
+                <div><i class="fa-solid fa-graduation-cap"></i> Trường Đại học Công nghệ GTVT</div>
+                <div><i class="fa-solid fa-user"></i> Khương Đức Thắng · Lớp 76DCHT22 · UTT</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        © 2026 UTT iPARK – Hệ thống quản lý bãi đỗ xe thông minh. Dự án học tập – Trường Đại học Công nghệ Giao thông Vận tải.
+    </footer>
+
+    <button class="back-top" id="backTop" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <script src="app-core.js"></script>
+    <script>
+        const db = UTT.loadDB();
+        const user = UTT.getSession();
+
+        if (user) {
+            const btn = document.getElementById('navLoginBtn');
+            btn.href = user.role === 'USER' ? 'portal.html' : 'dashboard.html';
+            btn.innerHTML = `<i class="fa-solid fa-user"></i><span>${UTT.esc(user.name)}</span>`;
+            document.getElementById('ctaStart').href = user.role === 'USER' ? 'portal.html' : 'dashboard.html';
+        }
+
+        const totalCap = db.slots.filter(s => s.status !== 'maintenance').length;
+        const freeA = db.slots.filter(s => s.zone === 'A' && s.status === 'free').length;
+        const freeB = db.slots.filter(s => s.zone === 'B' && s.status === 'free').length;
+        const occ = db.slots.filter(s => s.status === 'occupied').length;
+        document.getElementById('landingKpis').innerHTML = `
+            <div class="hero-kpi"><strong>${totalCap}</strong><span>Tổng ô khả dụng</span></div>
+            <div class="hero-kpi"><strong>${occ}</strong><span>Xe đang gửi</span></div>
+            <div class="hero-kpi"><strong>${freeA}</strong><span>Trống Khu A</span></div>
+            <div class="hero-kpi"><strong>${freeB}</strong><span>Trống Khu B</span></div>
+        `;
+
+        document.getElementById('landingModulesGrid').innerHTML = UTT.MODULES.map(m => `
+            <a href="${m.href}" class="feature-card">
+                <div class="feature-icon"><i class="fa-solid ${m.icon}"></i></div>
+                <h3>${UTT.esc(m.title)}</h3>
+                <p>${UTT.esc(m.desc)}</p>
+                <span class="fc-link">Truy cập phân hệ →</span>
+            </a>
+        `).join('');
+
+        const menuMods = user ? UTT.MODULES.filter(m => m.roles.includes(user.role)) : UTT.MODULES;
+        document.getElementById('landingSidebarMenu').innerHTML =
+            '<div class="menu-label">Danh mục phân hệ</div>' +
+            '<a href="index.html" class="nav-item active"><i class="fa-solid fa-globe"></i><span>Trang giới thiệu</span></a>' +
+            menuMods.map(m => `<a href="${m.href}" class="nav-item"><i class="fa-solid ${m.icon}"></i><span>${UTT.esc(m.title)}</span></a>`).join('');
+
+        document.getElementById('landingSidebarFooter').innerHTML = `
+            <div class="user-avatar-sm">${UTT.esc(user ? user.initials : 'UT')}</div>
+            <div class="user-info">
+                <div class="name">${UTT.esc(user ? user.name : 'Chưa đăng nhập')}</div>
+                <div class="role">${UTT.esc(user ? user.dept : 'Bấm Đăng nhập để dùng đầy đủ')}</div>
+            </div>
+        `;
+
+        const navbar = document.getElementById("navbar");
+        const progressBar = document.getElementById("progressBar");
+        const backTop = document.getElementById("backTop");
+        const sections = document.querySelectorAll(".page");
+        const dotNav = document.getElementById("dotNavigation");
+        const dots = dotNav.querySelectorAll("a");
+
+        window.addEventListener("scroll", () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + "%";
+            navbar.classList.toggle("scrolled", scrollTop > 50);
+            backTop.classList.toggle("show", scrollTop > 500);
+        }, { passive: true });
+
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("show"); });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+        const darkSections = ["home", "process"];
+        const sectionObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const index = [...sections].indexOf(entry.target);
+                dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
+                dotNav.classList.toggle("on-dark", darkSections.includes(entry.target.id));
+            });
+        }, { threshold: 0.5 });
+        sections.forEach(s => sectionObserver.observe(s));
+
+        backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+        const menuToggle = document.getElementById("menuToggle");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const sidebarClose = document.getElementById("sidebarClose");
+        function openSidebar() { sidebar.classList.add("open"); overlay.classList.add("show"); document.body.classList.add("no-scroll"); menuToggle.setAttribute("aria-expanded", "true"); }
+        function closeSidebar() { sidebar.classList.remove("open"); overlay.classList.remove("show"); document.body.classList.remove("no-scroll"); menuToggle.setAttribute("aria-expanded", "false"); }
+        menuToggle.addEventListener("click", openSidebar);
+        sidebarClose.addEventListener("click", closeSidebar);
+        overlay.addEventListener("click", closeSidebar);
+        document.addEventListener("keydown", e => { if (e.key === "Escape") closeSidebar(); });
+    </script>
+</body>
+</html>

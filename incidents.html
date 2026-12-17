@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xử lý sự cố & Cảnh báo - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Xử lý sự cố & Cảnh báo vận hành</h1>
+        <p>CN-10 · Mất thẻ RFID, lệch biển số, bãi đầy và xe gửi quá hạn/bỏ quên. Duyệt ngoại lệ tự ghi Audit log (CN-12).</p>
+    </div>
+    <button type="button" class="btn btn-danger" id="btnNewInc"><i class="fa-solid fa-plus"></i> Lập biên bản sự cố</button>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-bell"></i> Cảnh báo bãi đầy tự động</h3></div>
+        <div id="fullAlerts"></div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3><i class="fa-solid fa-clock"></i> Xe gửi quá hạn / bỏ quên</h3><span class="panel-sub" id="overdueThresholdLabel"></span></div>
+        <div id="overdueList"></div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head"><h3>Danh sách biên bản sự cố</h3></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Mã</th><th>Thời điểm</th><th>Nhóm sự cố</th><th>Biển số / Thẻ</th><th>Phí đền bù</th><th>Người xử lý</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody id="incBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="incModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Lập biên bản sự cố & Duyệt ngoại lệ</h3><button class="modal-close" type="button" onclick="this.closest('.modal-backdrop').classList.remove('open')">&times;</button></div>
+        <form id="incForm">
+            <div class="form-group"><label>Nhóm sự cố</label><select id="incType" class="form-control"><option>Mất thẻ RFID</option><option>Biển số không khớp / Quẹt trùng thẻ</option><option>Bãi đầy theo khu/loại xe</option><option>Xe gửi quá hạn / bỏ quên</option></select></div>
+            <div class="form-grid">
+                <div class="form-group"><label>Biển số xe</label><input id="incPlate" class="form-control" style="text-transform:uppercase;"></div>
+                <div class="form-group"><label>Mã thẻ RFID</label><input id="incRfid" class="form-control"></div>
+                <div class="form-group"><label>Mã lượt xe (nếu có)</label><input id="incSess" class="form-control"></div>
+                <div class="form-group"><label>Phí đền bù (tự lấy CN-12 nếu mất thẻ)</label><input type="number" id="incFee" class="form-control" value="0"></div>
+            </div>
+            <div class="form-group"><label>Xác minh / Lý do duyệt ngoại lệ</label><textarea id="incNote" class="form-control" required placeholder="Ghi rõ kiểm tra giấy tờ xe, thẻ SV, ảnh lúc vào..."></textarea></div>
+            <div class="modal-foot"><button type="submit" class="btn btn-navy">Ghi nhận biên bản</button></div>
+        </form>
+    </div>
+</div>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'incidents', allowedRoles: ['ADMIN', 'STAFF'] });
+        if (ctx && !ctx.denied) {
+            const p = new URLSearchParams(location.search);
+
+            function render() {
+                const db = UTT.loadDB();
+                const warn = db.settings.nearFullPct || 80;
+                const fullHtml = db.settings.zones.map(z => {
+                    const zs = db.slots.filter(s => s.zone === z.id && s.status !== 'maintenance');
+                    const occ = zs.filter(s => s.status === 'occupied').length;
+                    const pct = Math.round((occ / (zs.length || 1)) * 100);
+                    return `<div class="alert-box ${pct >= 100 ? 'err' : pct >= warn ? 'warn' : 'ok'}"><i class="fa-solid ${pct >= warn ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span><strong>${UTT.esc(z.name)}:</strong> ${occ}/${zs.length} (${pct}%) ${pct >= 100 ? '— ĐÃ KÍN, ĐIỀU PHỐI SANG KHU KHÁC!' : pct >= warn ? '— Sắp đầy!' : '— Bình thường'}</span></div>`;
+                }).join('');
+                document.getElementById('fullAlerts').innerHTML = fullHtml;
+
+                const odDays = db.settings.overdueDays || 7;
+                document.getElementById('overdueThresholdLabel').textContent = `Ngưỡng: ≥ ${odDays} ngày`;
+                const overdues = db.sessions.filter(s => s.status === 'Đang gửi' && Math.abs(UTT.daysFromToday(String(s.inTime).slice(0, 10))) >= odDays);
+                document.getElementById('overdueList').innerHTML = overdues.length ? overdues.map(s => `
+                    <div class="alert-box err"><i class="fa-solid fa-car-burst"></i><span><strong>${UTT.esc(s.plate)}</strong> tại ô <strong>${UTT.esc(s.slotId)}</strong> — vào từ ${UTT.esc(s.inTime)} (${Math.abs(UTT.daysFromToday(s.inTime.slice(0, 10)))} ngày).</span></div>
+                `).join('') : '<div class="alert-box ok">Không có xe gửi quá hạn.</div>';
+
+                document.getElementById('incBody').innerHTML = db.incidents.length ? db.incidents.map(i => {
+                    const cls = i.status === 'Đã xử lý' ? 'badge-success' : i.status === 'Đang xử lý' ? 'badge-warning' : 'badge-danger';
+                    return `<tr>
+                        <td><strong>${UTT.esc(i.id)}</strong></td>
+                        <td>${UTT.esc(i.date)}</td>
+                        <td>${UTT.esc(i.type)}<br><small style="color:var(--text-secondary);">${UTT.esc(i.note)}</small></td>
+                        <td>${UTT.esc(i.plate || '—')}<br><small>${UTT.esc(i.rfid || '')}</small></td>
+                        <td><strong>${UTT.money(i.fee)}</strong></td>
+                        <td>${UTT.esc(i.handler)}</td>
+                        <td><span class="badge ${cls}">${UTT.esc(i.status)}</span></td>
+                        <td style="display:flex;gap:5px;flex-wrap:wrap;">
+                            ${i.status !== 'Đã xử lý' ? `<button class="btn btn-success btn-sm" onclick="window._resolveInc('${i.id}')">Hoàn tất & Mở rào</button>` : '<span style="font-size:12px;color:var(--text-secondary);">Đã đóng</span>'}
+                        </td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="8" class="empty-row">Chưa có biên bản sự cố.</td></tr>';
+            }
+
+            document.getElementById('btnNewInc').onclick = () => {
+                const db = UTT.loadDB();
+                document.getElementById('incForm').reset();
+                document.getElementById('incType').onchange = () => {
+                    if (document.getElementById('incType').value === 'Mất thẻ RFID') document.getElementById('incFee').value = db.settings.lostCardFee || 50000;
+                };
+                document.getElementById('incModal').classList.add('open');
+            };
+            if (p.get('plate')) {
+                document.getElementById('btnNewInc').click();
+                document.getElementById('incType').value = 'Biển số không khớp / Quẹt trùng thẻ';
+                document.getElementById('incPlate').value = p.get('plate');
+                document.getElementById('incRfid').value = p.get('rfid') || '';
+                document.getElementById('incSess').value = p.get('session') || '';
+            }
+
+            document.getElementById('incForm').onsubmit = e => {
+                e.preventDefault();
+                const db = UTT.loadDB();
+                const type = document.getElementById('incType').value;
+                const plate = document.getElementById('incPlate').value.trim().toUpperCase();
+                const rfid = document.getElementById('incRfid').value.trim().toUpperCase();
+                const sessId = document.getElementById('incSess').value.trim();
+                const fee = Number(document.getElementById('incFee').value || 0);
+                const note = document.getElementById('incNote').value.trim();
+                const id = 'SC-' + String(db.incidents.length + 1).padStart(3, '0');
+                db.incidents.unshift({ id, date: `${UTT.nowDate()} ${UTT.nowTime()}`, type, plate, rfid, sessionId: sessId, fee, status: 'Mới ghi nhận', handler: ctx.user.name, note, evidence: '' });
+                if (type === 'Mất thẻ RFID' && rfid) {
+                    const v = db.vehicles.find(x => x.rfid === rfid);
+                    if (v) v.cardLocked = true;
+                }
+                if (sessId) {
+                    const s = db.sessions.find(x => x.id === sessId);
+                    if (s) s.status = 'Đang xử lý sự cố';
+                }
+                UTT.saveDB(db);
+                UTT.logAudit('Ghi nhận biên bản sự cố', id, `${type} · ${plate} · ${note}`);
+                document.getElementById('incModal').classList.remove('open');
+                UTT.toast(`Đã lập biên bản ${id}.`, 'ok');
+                render();
+            };
+
+            window._resolveInc = id => {
+                const db = UTT.loadDB();
+                const i = db.incidents.find(x => x.id === id); if (!i) return;
+                i.status = 'Đã xử lý';
+                i.handler = ctx.user.name;
+                if (i.sessionId) {
+                    const s = db.sessions.find(x => x.id === i.sessionId);
+                    if (s && s.status !== 'Đã ra') {
+                        s.status = 'Đã ra'; s.outTime = `${UTT.nowDate()} ${UTT.nowTime()}`; s.fee = i.fee || s.fee;
+                        const sl = db.slots.find(x => x.id === s.slotId);
+                        if (sl) { sl.status = 'free'; sl.sessionId = null; }
+                    }
+                }
+                if (i.fee > 0) {
+                    db.payments.unshift({
+                        id: 'BL-' + UTT.nowDate().replace(/-/g, '') + '-' + String(db.payments.length + 1).padStart(3, '0'),
+                        date: `${UTT.nowDate()} ${UTT.nowTime()}`, refType: 'Phí sự cố (' + i.type + ')', refId: i.id,
+                        ownerId: null, plate: i.plate || '—', vehicleType: 'Xe máy', zone: 'A', timeRange: 'Xử lý sự cố',
+                        unitPrice: i.fee, amount: i.fee, method: 'Tiền mặt', cashGiven: i.fee, change: 0,
+                        status: 'Đã thanh toán', staffName: ctx.user.name, shiftId: 'CA-1'
+                    });
+                }
+                UTT.saveDB(db);
+                UTT.logAudit('Duyệt ngoại lệ / Đóng sự cố', i.id, `Đang xử lý → Đã xử lý (${i.plate || '—'}, phí ${UTT.money(i.fee)})`);
+                UTT.toast(`Đã hoàn tất xử lý ${i.id} và đẩy vào Audit log.`, 'ok');
+                render();
+            };
+            render();
+        }
+    </script>
+</body>
+</html>

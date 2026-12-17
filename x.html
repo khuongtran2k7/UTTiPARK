@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng dẫn & Đánh giá - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<div class="page-top-bar">
+    <div>
+        <h1>Hướng dẫn sử dụng & Đánh giá trải nghiệm</h1>
+        <p>CN-14 · Mô tả nhanh tính năng, FAQ, tối thiểu 02 video minh họa, khảo sát người dùng và trang tổng hợp cho Admin.</p>
+    </div>
+    <a href="index.html" class="btn-back-home"><i class="fa-solid fa-arrow-left"></i> Trang chủ</a>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" data-tab="spGuide"><i class="fa-solid fa-book-open"></i> Hướng dẫn & 02 Video</button>
+    <button class="tab-btn" data-tab="spFaq"><i class="fa-solid fa-circle-question"></i> Câu hỏi thường gặp (FAQ)</button>
+    <button class="tab-btn" data-tab="spForm"><i class="fa-solid fa-comment-dots"></i> Góp ý & Khảo sát</button>
+    <button class="tab-btn" data-tab="spAdmin"><i class="fa-solid fa-chart-pie"></i> Tổng hợp đánh giá (Admin)</button>
+</div>
+
+<section class="tab-panel active" id="spGuide">
+    <div class="grid-3">
+        <div class="card"><div class="card-icon icon-blue"><i class="fa-solid fa-car-side"></i></div><h3>1. Vào / Ra cổng (CN-04)</h3><p>Quét RFID, OCR biển số, kiểm tra Blacklist & vé tháng, đối chiếu cặp ảnh vào–ra trước khi mở rào.</p></div>
+        <div class="card"><div class="card-icon icon-green"><i class="fa-solid fa-map-location-dot"></i></div><h3>2. Sơ đồ 4 màu (CN-05)</h3><p>Quan sát Khu A/B theo loại xe, tìm chỗ gần cổng và đổi ô đỗ trực tiếp trên bản đồ.</p></div>
+        <div class="card"><div class="card-icon icon-orange"><i class="fa-solid fa-mobile-screen-button"></i></div><h3>3. Cổng cá nhân (CN-13)</h3><p>Xem chỗ trống trên điện thoại, đăng ký vé tháng online và báo mất thẻ khẩn cấp từ xa.</p></div>
+    </div>
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-head"><h3><i class="fa-solid fa-video"></i> Video 01: Giới thiệu hệ thống UTT iPark</h3></div>
+            <div style="position:relative;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden;">
+                <iframe id="vidFrame1" style="width:100%;height:100%;border:0;" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Video giới thiệu UTT iPark" allowfullscreen></iframe>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;"><input id="vidUrl1" class="form-control" placeholder="Dán link YouTube giới thiệu để thay thế..."><button class="btn btn-outline btn-sm" onclick="window._setVid(1)">Áp dụng</button></div>
+        </div>
+        <div class="panel">
+            <div class="panel-head"><h3><i class="fa-solid fa-video"></i> Video 02: Hướng dẫn sử dụng thực tế</h3></div>
+            <div style="position:relative;aspect-ratio:16/9;background:#0f172a;border-radius:12px;overflow:hidden;">
+                <iframe id="vidFrame2" style="width:100%;height:100%;border:0;" src="https://www.youtube.com/embed/ysz5S6PUM-U" title="Video hướng dẫn UTT iPark" allowfullscreen></iframe>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;"><input id="vidUrl2" class="form-control" placeholder="Dán link YouTube hướng dẫn để thay thế..."><button class="btn btn-outline btn-sm" onclick="window._setVid(2)">Áp dụng</button></div>
+        </div>
+    </div>
+</section>
+
+<section class="tab-panel" id="spFaq">
+    <div class="panel">
+        <div class="filter-bar"><input id="faqSearch" class="form-control" placeholder="Tìm nhanh câu hỏi FAQ..."></div>
+        <div id="faqList"></div>
+    </div>
+</section>
+
+<section class="tab-panel" id="spForm">
+    <div class="panel">
+        <div class="panel-head"><h3>Biểu mẫu góp ý, báo lỗi & khảo sát trải nghiệm thử</h3></div>
+        <form id="fbForm">
+            <div class="form-grid-3">
+                <div class="form-group"><label>Họ tên</label><input id="fbName" class="form-control" required></div>
+                <div class="form-group"><label>Vai trò / Lớp</label><select id="fbRole" class="form-control"><option>Sinh viên</option><option>Giảng viên</option><option>Cán bộ</option><option>Bảo vệ / Vận hành</option></select></div>
+                <div class="form-group"><label>Mức độ hài lòng (1-5 sao)</label><select id="fbRate" class="form-control"><option value="5">5 sao — Rất hài lòng</option><option value="4">4 sao — Hài lòng</option><option value="3">3 sao — Bình thường</option><option value="2">2 sao — Cần cải thiện</option><option value="1">1 sao — Chưa tốt</option></select></div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>Loại phản hồi</label><select id="fbType" class="form-control"><option>Đánh giá trải nghiệm</option><option>Đề xuất cải tiến</option><option>Báo lỗi kỹ thuật</option></select></div>
+                <div class="form-group"><label>Liên hệ (không bắt buộc)</label><input id="fbContact" class="form-control" placeholder="Email / SĐT"></div>
+            </div>
+            <div class="form-group"><label>Tính năng đã trải nghiệm</label><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;" id="fbFeatChecks"></div></div>
+            <div class="form-group"><label>Nội dung góp ý / mô tả lỗi</label><textarea id="fbContent" class="form-control" required></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Gửi đánh giá</button>
+        </form>
+    </div>
+</section>
+
+<section class="tab-panel" id="spAdmin">
+    <div id="spAdminBody"></div>
+</section>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'support', allowedRoles: ['ADMIN', 'STAFF', 'USER'], allowGuest: true });
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+                b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+                if (b.dataset.tab === 'spAdmin') renderAdmin();
+            };
+        });
+
+        window._setVid = n => {
+            const raw = document.getElementById('vidUrl' + n).value.trim();
+            const m = raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+            if (!m) return UTT.toast('Link YouTube chưa đúng định dạng.', 'err');
+            document.getElementById('vidFrame' + n).src = 'https://www.youtube.com/embed/' + m[1];
+            UTT.toast('Đã cập nhật video ' + n + '.', 'ok');
+        };
+
+        const FAQS = [
+            { q: 'Thẻ RFID bị mất thì xử lý thế nào?', a: 'Sinh viên/GV vào Cổng tiện ích cá nhân (CN-13) → Báo mất thẻ khẩn cấp để khóa thẻ ngay từ xa. Sau đó liên hệ bảo vệ đối chiếu ảnh lúc vào và lập biên bản sự cố (CN-10).' },
+            { q: 'Vé tháng hết hạn hoặc tạm khóa thì có được miễn phí?', a: 'Không. Khi quét thẻ ở CN-04, hệ thống sẽ cảnh báo và tự chuyển sang tính phí theo bảng giá vé lượt (CN-12).' },
+            { q: 'Tại sao không cho phép xóa lượt gửi xe trong lịch sử (CN-06)?', a: 'Dữ liệu nhật ký là dữ liệu gốc phục vụ đối soát, giải quyết khiếu nại và kiểm toán nên được khóa chỉ đọc.' },
+            { q: 'Ai được phép xem Audit log và sửa bảng giá?', a: 'Chỉ tài khoản có vai trò Quản trị viên (Admin) mới mở được trang Cấu hình hệ thống & Audit log (CN-12).' }
+        ];
+        function renderFaq() {
+            const q = document.getElementById('faqSearch').value.trim().toLowerCase();
+            const list = FAQS.filter(f => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+            document.getElementById('faqList').innerHTML = list.map(f => `<details style="border:1px solid var(--border-color);border-radius:10px;padding:12px 14px;margin-bottom:10px;"><summary style="font-weight:700;cursor:pointer;font-size:14px;">${UTT.esc(f.q)}</summary><p style="margin-top:8px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;">${UTT.esc(f.a)}</p></details>`).join('');
+        }
+        document.getElementById('faqSearch').oninput = renderFaq; renderFaq();
+
+        const FEATS = ['Quản lý xe vào / ra', 'Sơ đồ bãi đỗ & Tìm chỗ trống', 'Đăng ký & Gia hạn vé tháng', 'Lịch sử & Biên lai', 'Cổng tiện ích cá nhân', 'Hướng dẫn & FAQ'];
+        document.getElementById('fbFeatChecks').innerHTML = FEATS.map(f => `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" value="${UTT.esc(f)}"> ${UTT.esc(f)}</label>`).join('');
+
+        document.getElementById('fbForm').onsubmit = e => {
+            e.preventDefault();
+            const db = UTT.loadDB();
+            const feats = [...document.querySelectorAll('#fbFeatChecks input:checked')].map(c => c.value);
+            db.feedbacks.unshift({
+                id: 'FB-' + Date.now(), date: `${UTT.nowDate()} ${UTT.nowTime()}`,
+                name: document.getElementById('fbName').value.trim(), role: document.getElementById('fbRole').value,
+                contact: document.getElementById('fbContact').value.trim(), rating: Number(document.getElementById('fbRate').value),
+                type: document.getElementById('fbType').value, features: feats, content: document.getElementById('fbContent').value.trim()
+            });
+            UTT.saveDB(db);
+            document.getElementById('fbForm').reset();
+            UTT.toast('Cảm ơn bạn! Đã lưu phản hồi vào hệ thống.', 'ok');
+        };
+
+        function renderAdmin() {
+            const box = document.getElementById('spAdminBody');
+            if (!ctx || !ctx.user || ctx.user.role !== 'ADMIN') {
+                box.innerHTML = '<div class="access-denied"><i class="fa-solid fa-shield-halved"></i><h2>Chỉ dành cho Admin</h2><p>Trang tổng hợp điểm hài lòng và xuất danh sách phản hồi yêu cầu đăng nhập tài khoản Quản trị viên (CN-14).</p><a href="login.html?next=support.html" class="btn btn-navy">Đăng nhập Admin</a></div>';
+                return;
+            }
+            const db = UTT.loadDB();
+            const avg = db.feedbacks.length ? (db.feedbacks.reduce((s, f) => s + f.rating, 0) / db.feedbacks.length).toFixed(2) : '0.00';
+            const sat = db.feedbacks.length ? Math.round((db.feedbacks.filter(f => f.rating >= 4).length / db.feedbacks.length) * 100) : 0;
+            box.innerHTML = `
+                <div class="grid-3">
+                    <div class="kpi-card"><div class="kpi-top"><span>Điểm trung bình</span></div><div class="kpi-val">${avg} / 5</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tổng lượt khảo sát</span></div><div class="kpi-val">${db.feedbacks.length}</div></div>
+                    <div class="kpi-card"><div class="kpi-top"><span>Tỷ lệ hài lòng (4–5★)</span></div><div class="kpi-val">${sat}%</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Danh sách phản hồi</h3><button class="btn btn-navy btn-sm" id="btnExpFb"><i class="fa-solid fa-file-csv"></i> Xuất CSV</button></div>
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Thời gian</th><th>Người gửi</th><th>Vai trò</th><th>Sao</th><th>Loại</th><th>Tính năng</th><th>Nội dung</th></tr></thead>
+                    <tbody>${db.feedbacks.map(f => `<tr><td>${UTT.esc(f.date)}</td><td><strong>${UTT.esc(f.name)}</strong></td><td>${UTT.esc(f.role)}</td><td>${'★'.repeat(f.rating)}</td><td>${UTT.esc(f.type)}</td><td>${UTT.esc((f.features || []).join(', '))}</td><td>${UTT.esc(f.content)}</td></tr>`).join('')}</tbody></table></div>
+                </div>
+            `;
+            document.getElementById('btnExpFb').onclick = () => {
+                UTT.exportCSV('danh-gia-UTT-iPark.csv', ['Thời gian', 'Người gửi', 'Vai trò', 'Liên hệ', 'Sao', 'Loại', 'Tính năng', 'Nội dung'],
+                    db.feedbacks.map(f => [f.date, f.name, f.role, f.contact, f.rating, f.type, (f.features || []).join('; '), f.content]));
+            };
+        }
+    </script>
+</body>
+</html>

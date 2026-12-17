@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ & Tổng quan - UTT iPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    
+</head>
+<body class="">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-wrapper">
+        <header class="top-header"></header>
+        <main class="content-area">
+            
+<section class="hero-banner">
+    <div class="hero-badge"><i class="fa-solid fa-bolt"></i> CN-01 · UTT iPark</div>
+    <h1>Trung tâm điều hành bãi đỗ xe UTT iPark</h1>
+    <p>Hệ thống quản lý bãi đỗ xe thông minh phục vụ <strong>sinh viên, giảng viên và cán bộ nhà trường</strong>. Theo dõi sức chứa Khu A / Khu B theo thời gian thực và truy cập nhanh mọi phân hệ đúng quyền tài khoản.</p>
+    <div class="hero-actions">
+        <a href="checkin-checkout.html" class="btn btn-primary" id="heroBtnOp"><i class="fa-solid fa-car-side"></i> Bắt đầu vận hành</a>
+        <a href="map.html" class="btn btn-outline-light"><i class="fa-solid fa-map-location-dot"></i> Xem sơ đồ bãi xe</a>
+    </div>
+</section>
+
+<div id="liveAlertsWrap"></div>
+
+<section class="grid-5" id="kpiGrid"></section>
+
+<section class="grid-2" id="zoneOverview"></section>
+
+<div class="section-header" style="margin-top:8px;">
+    <h2>Danh sách phân hệ chức năng</h2>
+    <p id="modCountNote">Hiển thị đầy đủ tất cả phân hệ được phép truy cập theo vai trò tài khoản đang đăng nhập.</p>
+</div>
+<section class="grid-3" id="moduleCards"></section>
+
+        </main>
+        <footer class="page-footer">
+            © 2026 Trường Đại học Công nghệ Giao thông Vận tải (UTT) — UTT iPark: Hệ thống Quản lý Bãi đỗ xe Thông minh.
+        </footer>
+    </div>
+    <script src="app-core.js"></script>
+
+    <script>
+        const ctx = UTT.initAppShell({ activeKey: 'dashboard', allowedRoles: ['ADMIN', 'STAFF', 'USER'] });
+        if (ctx && !ctx.denied) {
+            const { db, user } = ctx;
+            if (user.role === 'USER') {
+                const op = document.getElementById('heroBtnOp');
+                op.href = 'portal.html';
+                op.innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i> Mở cổng tiện ích cá nhân';
+            }
+
+            const today = UTT.nowDate();
+            const activeSlots = db.slots.filter(s => s.status !== 'maintenance');
+            const totalCap = activeSlots.length;
+            const parkedNow = db.slots.filter(s => s.status === 'occupied').length;
+            const freeA = db.slots.filter(s => s.zone === 'A' && s.status === 'free').length;
+            const freeB = db.slots.filter(s => s.zone === 'B' && s.status === 'free').length;
+            const todayPasses = db.sessions.filter(s => String(s.inTime).startsWith(today) || String(s.outTime).startsWith(today)).length;
+            const todayRev = db.payments.filter(p => p.status === 'Đã thanh toán' && String(p.date).startsWith(today)).reduce((s, p) => s + Number(p.amount || 0), 0);
+
+            document.getElementById('kpiGrid').innerHTML = `
+                <div class="kpi-card"><div class="kpi-top"><span>Tổng sức chứa khả dụng</span><div class="kpi-icon icon-blue"><i class="fa-solid fa-warehouse"></i></div></div><div class="kpi-val">${totalCap}</div><div class="kpi-foot">Không tính ô bảo trì</div></div>
+                <div class="kpi-card"><div class="kpi-top"><span>Số xe đang gửi</span><div class="kpi-icon icon-orange"><i class="fa-solid fa-car-side"></i></div></div><div class="kpi-val">${parkedNow}</div><div class="kpi-foot">Tỷ lệ lấp đầy: ${Math.round((parkedNow / (totalCap || 1)) * 100)}%</div></div>
+                <div class="kpi-card"><div class="kpi-top"><span>Chỗ trống Khu A / B</span><div class="kpi-icon icon-green"><i class="fa-solid fa-square-parking"></i></div></div><div class="kpi-val">${freeA} / ${freeB}</div><div class="kpi-foot">Đồng bộ tức thời CN-04</div></div>
+                <div class="kpi-card"><div class="kpi-top"><span>Lượt vào – ra hôm nay</span><div class="kpi-icon icon-cyan"><i class="fa-solid fa-arrow-right-arrow-left"></i></div></div><div class="kpi-val">${todayPasses}</div><div class="kpi-foot">Ngày ${UTT.formatDateVN(today)}</div></div>
+                <div class="kpi-card"><div class="kpi-top"><span>${user.role === 'USER' ? 'Biên lai đã đóng' : 'Doanh thu hôm nay'}</span><div class="kpi-icon icon-purple"><i class="fa-solid fa-coins"></i></div></div><div class="kpi-val">${user.role === 'USER' ? db.payments.filter(p => p.ownerId && db.owners.find(o => o.userId === user.userId)?.id === p.ownerId).length : UTT.money(todayRev)}</div><div class="kpi-foot">${user.role === 'USER' ? 'Thuộc tài khoản của bạn' : 'Đã thanh toán trong ngày'}</div></div>
+            `;
+
+            const warnPct = db.settings.nearFullPct || 80;
+            const alertItems = [];
+            document.getElementById('zoneOverview').innerHTML = db.settings.zones.map(z => {
+                const zs = db.slots.filter(s => s.zone === z.id && s.status !== 'maintenance');
+                const occ = zs.filter(s => s.status === 'occupied').length;
+                const free = zs.filter(s => s.status === 'free').length;
+                const tot = zs.length || 1;
+                const pct = Math.round((occ / tot) * 100);
+                if (pct >= warnPct) alertItems.push(`${z.name} đạt ${pct}% sức chứa (${free} ô trống).`);
+                const barCol = pct >= 95 ? '#dc2626' : pct >= warnPct ? '#d97706' : '#16a34a';
+                return `<div class="panel">
+                    <div class="panel-head"><h3><i class="fa-solid fa-location-dot"></i> ${UTT.esc(z.name)}</h3><span class="badge ${pct >= warnPct ? 'badge-warning' : 'badge-success'}">${pct}% lấp đầy</span></div>
+                    <p class="panel-sub" style="margin-bottom:10px;">${UTT.esc(z.desc)}</p>
+                    <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%;background:${barCol};"></div></div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);">
+                        <span>Đang gửi: <strong>${occ}</strong></span>
+                        <span>Còn trống: <strong style="color:var(--c-success);">${free}</strong></span>
+                        <span>Tổng: <strong>${tot}</strong></span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (alertItems.length) {
+                document.getElementById('liveAlertsWrap').innerHTML = `<div class="alert-box warn"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>Cảnh báo bãi xe:</strong> ${alertItems.map(UTT.esc).join(' · ')}</div></div>`;
+            }
+
+            const allowedMods = UTT.MODULES.filter(m => m.roles.includes(user.role) && m.key !== 'dashboard');
+            document.getElementById('modCountNote').textContent = `Đang hiển thị đầy đủ ${allowedMods.length} phân hệ cho vai trò ${UTT.roleLabel(user.role)}.`;
+            document.getElementById('moduleCards').innerHTML = allowedMods.map(m => `
+                <a href="${m.href}" class="card">
+                    <div class="card-icon ${m.color}"><i class="fa-solid ${m.icon}"></i></div>
+                    <h3>${UTT.esc(m.title)}</h3>
+                    <p>${UTT.esc(m.desc)}</p>
+                    <span class="card-link">Truy cập phân hệ →</span>
+                </a>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
